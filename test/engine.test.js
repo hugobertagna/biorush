@@ -135,3 +135,27 @@ test('époque : le remède va plus vite et le monde est plus peuplé d’une tra
 test('époque : pas d’avion avant 1960',()=>{for(const[y,ok]of[[1911,false],[2026,true]]){const v=new Set();for(let g=0;g<6;g++){const st=X.newRun('AVION'+g,'std',y);X.chooseCore(st,st.coreOffer[0],'x');const S=X.launch(st,4);S.z.s.air=15;for(const h of S.h){h.S-=.01;h.I+=.01}S.h.slice(20).forEach(h=>{h.on=false;h.I=0});while(!S.done)X.tick(S).forEach(o=>o.via&&v.add(o.via))}A.equal(v.has('air'),ok)}});
 test('époque : objectifs croissants et atteignables à toutes les époques',()=>{for(const e of DATA.ERES)for(const k of['std','collec']){const st=X.newRun('OBJ',k,e.id);for(let n=1;n<=36;n++){if(n%12!==1)A.ok(X.quotaOf(st,n)>X.quotaOf(st,n-1));A.ok(X.quotaOf(st,n)<X.popOf(st)*2**Math.floor((n-1)/12)*.93)}}});
 test('époque : EGGMOON reste en 1969, une ancienne sauvegarde passe en 2026, une année fausse est refusée',()=>{A.equal(X.newRun('EGGMOON','std','2020').an,1969);const st=X.newRun('VIEUX','std',2026);delete st.ere;delete st.an;const r=X.restore(JSON.stringify(st));A.equal(r.an,2026);r.an=1950;A.equal(X.restore(JSON.stringify(r)),null)});
+
+// ---- départ direct sur une autre planète
+test('départ sur une autre planète : même code, même partie, première année', () => {
+  for (const k of [1, 2, 3]) {
+    const a = E.newRun('ABCD-EFGH', 'std', 'P' + k), b = E.newRun('ABCD-EFGH', 'std', 'P' + k);
+    A.deepEqual(a, b); A.equal(a.pd, k); A.equal(E.planetOf(a), k); A.equal(E.annee(a), 0);
+    A.equal(E.quotaOf(a), 10); A.equal(E.immuns(a, k).length, 1);
+    A.deepEqual(E.restore(JSON.stringify(a)), a);
+  }
+  A.equal(E.newRun('EGGMOON', 'std', 'P2').pd, 0);
+});
+test('les objectifs suivent la population de la planète, sans jamais la dépasser', () => {
+  for (const k of [1, 2, 3]) { const s = E.newRun('ABCD-EFGH', 'std', 'P' + k), T = E.world(s).total * 1e6; let p = 0;
+    for (let n = 1; n <= 12; n++) { const q = E.quotaOf(s, n); A.ok(q > p && q < T, k + ' mois ' + n); p = q } }
+});
+test('une ancienne sauvegarde sans planète ni historique reste valable', () => {
+  const s = E.newRun('ABCD-EFGH', 'std', 2026); delete s.pd; delete s.hist; const r = E.restore(JSON.stringify(s));
+  A.equal(r.pd, 0); A.deepEqual(r.hist, []);
+});
+test('stats : un ancien carnet gagne des compteurs à zéro, puis chaque mois est compté', () => {
+  const c = E.carnet({ v: 1, parties: 3, best: 50 }).c; A.equal(c.parties, 3); A.equal(c.st.mois, 0);
+  const s = E.newRun('ABCD-EFGH', 'std', 'P1'); E.chooseCore(s, s.coreOffer[0], 'Test'); const S = E.launch(s, 0); while (!S.done) E.tick(S);
+  const f = E.finish(s, S), n = E.carnet(c, s, f).c; A.equal(n.st.mois, 1); A.equal(n.st.ok, f.win ? 1 : 0); A.equal(s.hist.length, 1); A.ok(n.astres[1] >= 1); A.deepEqual(n.eres, {});
+});

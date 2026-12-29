@@ -233,5 +233,7 @@ const KITS=[
  {id:'gene',name:'Généticien',txt:'ADN dès janvier et 3 modifications en plus, mais 4 pièces de moins',cond:'Termine la Terre'}
 ];
 const NOMS=['Morvex','Kelvara','Zorbax','Osmira','Valkyn','Nérovir','Talvine','Lumbrax','Thorvine','Virelle','Kordova','Selmyra','Brumavir','Ravinia','Oxalie','Nosmir'];
-root.DATA={TAGS,STATS,CORES,MOLS,EDITIONS,REACT,RELICS,HUBS,POP,ERES,PEUPLE,TRAITS,MONTHS,BONUS,EVENTS,BOSSES,KITS,NOMS};
+// départ direct sur une autre planète : la vitesse des labos est celle d'une époque
+const ASTRES=[null,{niv:'Moyen',ere:'1960',f:.8,l:1.4},{niv:'Difficile',ere:'1990',f:.68,l:1.6},{niv:'Très difficile',ere:'2020',f:.7,l:1.4}];
+root.DATA={ASTRES,TAGS,STATS,CORES,MOLS,EDITIONS,REACT,RELICS,HUBS,POP,ERES,PEUPLE,TRAITS,MONTHS,BONUS,EVENTS,BOSSES,KITS,NOMS};
 })(typeof window!=='undefined'?window:globalThis);

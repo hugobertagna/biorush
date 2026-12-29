@@ -2,19 +2,21 @@
 
 **[Jouer dans le navigateur](https://hugobertagna.github.io/biorush/)**
 
-Pars d’un seul malade et contamine la planète, mois après mois. Biorush mélange un jeu de cartes à combos et une carte du monde qui s’infecte en direct.
+Biorush mélange un jeu de cartes à combos et une carte du monde qui s’infecte en direct.
 
 ![Écran titre : la Terre en train d’être contaminée](docs/titre.jpg)
 
 ## Le jeu
 
 - Tire ou choisis une année, de 1900 (très facile) aux années 2020 (très difficile) : plus elle est récente, plus les labos vont vite.
+- Ou commence directement sur une autre planète, parmi trois mondes inventés par la seed.
 - Choisis un microbe, donne-lui un nom et pars de n’importe quel pays.
 - Pose des cartes dont les familles vont ensemble : les combos multiplient les infections.
 - Atteins l’objectif du mois avant que les chercheurs trouvent le remède.
 - Chaque mois, une mutation gratuite renforce ta souche et change son nom.
 - Après décembre, ton virus part vers une planète deux fois plus peuplée.
 - Le mois se joue en direct : éternue sur les pays, vise les cibles, arrête les convois médicaux et déclenche la frénésie.
+- Des explications apparaissent au bon moment, et une page de stats montre pourquoi tu perds.
 - Chaque seed se copie et se partage. La partie du jour est la même pour tout le monde.
 
 | Microbes | Labo | Monde |

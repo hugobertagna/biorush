@@ -229,6 +229,10 @@ Chaque partie ajoute **5 réactions uniques**, tirées par la seed parmi les pai
 
 Seuls tes **5 meilleurs combos** comptent. Les autres attendent, et le labo les résume sur une ligne. Tous les conflits comptent. Avec Inversine, ils deviennent des combos ×1,2 et entrent dans la même limite de 5.
 
+### Les explications
+
+La première fois qu’une chose apparaît, une bulle l’entoure et dit à quoi elle sert. Pendant le mois, le temps s’arrête. « Ne plus expliquer » les coupe, et les réglages les relancent depuis le début.
+
 ## 7. Un mois sur la carte du monde
 
 La Terre est divisée en 78 régions, et 71 capitales sont affichées. Chaque région a une population, un climat, un niveau de recherche et des liaisons par avion, par bateau ou par la route.
@@ -462,6 +466,25 @@ Au début d’une partie, le jeu tire une année au sort. Tu peux la garder, rel
 - Chaque époque garde ton meilleur mois, puis affiche « Terre finie » quand tu la réussis.
 - EGGMOON se joue toujours en 1969. La partie du jour a la même année pour tout le monde.
 
+### Commencer sur une autre planète
+
+Sur l’écran de départ, « Une autre planète » propose trois mondes inventés par la seed. « D’autres planètes » en invente trois nouveaux.
+
+| Planète | Habitants | Difficulté | Bon joueur : planète finie |
+| --- | --- | --- | --- |
+| 1 | 16,6 milliards | Moyen | 88 % |
+| 2 | 33,2 milliards | Difficile | 68 % |
+| 3 | 66,4 milliards | Très difficile | 60 % |
+
+- Une famille de cartes ne forme aucun combo sur chacune. Elle est indiquée avant le départ.
+- Les trois premiers objectifs sont ceux de la Terre. À partir d’avril, ils suivent la population.
+- La seed le retient, par exemple `ABCD-EFGH/P2`.
+
+### Les stats
+
+- **Stats**, sur l’écran titre : parties, mois réussis, raisons de défaite avec un conseil, adresse aux cibles et aux convois, mois le plus loin par époque et par planète.
+- **Stats de la partie**, dans le menu et après une défaite : ta marge sur l’objectif, mois par mois.
+
 ### Kits et collection
 
 Un kit change le départ. Tu le choisis avec ton microbe.
@@ -519,13 +542,17 @@ Des joueurs automatiques ont testé l’équilibrage avec le jeu en direct, sur 
 
 | Époque | Bon joueur : Terre finie | Débutant : Terre finie |
 | --- | --- | --- |
-| 1900 à 1929 | non remesuré | 90 % |
-| 1960 à 1989 | non remesuré | 38 % |
+| 1900 à 1929 | 100 % | 90 % |
+| 1960 à 1989 | 96 % | 38 % |
 | 1990 à 2019 | 93 % | 18 % |
 | 2020 à 2029 | 73 % | 10 % |
 
 - **Bon joueur :** il suit la prévision, joue ses 2 actions, réussit trois cibles sur quatre et arrête trois convois sur quatre.
 - **Débutant :** il part au hasard, joue une action par mois, rate une cible et un convoi sur deux, et choisit souvent ses cartes au hasard.
+
+Les cases du bon joueur en 1900 et 1960 portent sur 24 parties.
+
+Le début est facile et la fin se resserre : en 2020, le bon joueur fait environ 10 fois l’objectif en février, 3 fois en mai et moins de 2 fois en décembre.
 
 En 2020, le bon joueur ne perd qu’à cause du remède. Le débutant perd surtout en ratant l’objectif.
 
