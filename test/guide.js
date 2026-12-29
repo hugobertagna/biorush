@@ -10,6 +10,10 @@ function game(g,last,mode,kit,ere=2026){const deb=mode==='debutant',st=E.newRun(
  while(1){if(st.bag.length&&(!deb||rnd()<.5))E.arrange(st);while(st.bag.length&&st.build.length<st.slots)E.move(st,st.bag[0].u,'build');
   const H=E.world(st).hubs,hub=deb?Math.floor(rnd()*H.length):H.map((h,i)=>[Math.log10(h.pop)-1.6*h.dev,i]).sort((a,c)=>c[0]-a[0])[g%6][1],F=E.forecast(st,hub),S=E.launch(st,hub);let n=0;
   while(!S.done){E.tick(S);if(mode==='encaisse'&&E.encaisser(S))break;for(const b of S.bul.slice())if((b.id*7+g+st.round)%(deb?2:4))E.pop(S,b.id);
+   // cibles, convois, charges et frénésie
+   if(S.cib){const p=E.phase(S),h=(S.cib.i*7+g+st.round)%(deb?2:4);if(h&&p>(deb?.3:(g+S.t)%2?.6:.3)&&p<(deb?.6:1))E.tir(S,S.cib.i)}
+   for(const c of S.conv.slice())if(S.t-c.d>=2&&(c.id*5+g+st.round)%(deb?2:4))E.coupe(S,c.id);
+   {const B=S.h.map((h,i)=>[h.S/h.N>.3?h.S:0,i]).sort((a,b)=>b[0]-a[0]);if(S.fe>0)for(let k=0;k<(deb?2:3);k++)E.tir(S,B[k%4][1]);else if(S.nrj>=(deb?3:1)&&S.t>3)E.tir(S,B[(S.t+g)%6][1])}
    if(S.act&&S.t>8&&S.t%6===0&&!(deb&&n++)){const q=E.targets(S,'percer')[0],t=E.targets(S,'vol')[0];if(st.round>1&&S.cure>.3&&q)E.action(S,'percer',q.i);else if(t)E.action(S,'vol',t.i)}}
   const c=S.cure,l=S.locks||0,f=E.finish(st,S),d=f.decompte,gain=f.score-d.depart;
   M.push({o:st.build.some(x=>x.id==='ouro'),e:f.world&&st.round<12,df:S.defi?+(S.infected>=S.defi):-1,a:E.avis(F),win:f.win,sv:Math.max(...M.map(x=>x.sv||0),0)+l-(M.l0||0),m:st.round,r:f.score/f.quota,c,s:f.score,l:l-(M.l0||0),i:d.depart/f.quota,k:d.lignes.reduce((a,x)=>a+x.g,0)/Math.max(1,gain),p:st.money,t:f.tier,h:S.touched,why:f.win?'':S.why});M.l0=l;if(f.warp)M.l0=0;

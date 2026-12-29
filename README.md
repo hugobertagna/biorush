@@ -14,6 +14,7 @@ Pars d’un seul malade et contamine la planète, mois après mois. Biorush mél
 - Atteins l’objectif du mois avant que les chercheurs trouvent le remède.
 - Chaque mois, une mutation gratuite renforce ta souche et change son nom.
 - Après décembre, ton virus part vers une planète deux fois plus peuplée.
+- Le mois se joue en direct : éternue sur les pays, vise les cibles, arrête les convois médicaux et déclenche la frénésie.
 - Chaque seed se copie et se partage. La partie du jour est la même pour tout le monde.
 
 | Microbes | Labo | Monde |

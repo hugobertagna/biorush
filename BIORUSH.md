@@ -42,7 +42,7 @@ Le jeu est une fiction. Les molécules, leurs effets et les réactions sont inve
 1. **Nom et noyau.** Tu écris le nom de ton virus, puis tu choisis un noyau parmi trois.
 2. **Labo.** Tu reçois trois cartes de départ. Elles forment toujours au moins un combo et jamais de conflit.
 3. **Départ.** Tu cliques n’importe où sur les terres. Le jeu rattache ce point à une région et t’indique si le départ est facile ou difficile.
-4. **Le mois.** Il dure 30 jours de jeu, soit environ 30 secondes. Tu as 2 actions et des bulles à éclater. Une fois l’objectif atteint, tu peux encaisser ou continuer.
+4. **Le mois.** Il dure 30 jours de jeu, soit environ 30 secondes. Tu éternues sur les pays, tu vises des cibles, tu arrêtes les convois et tu as 2 actions. Une fois l’objectif atteint, tu peux encaisser ou continuer.
 5. **Bilan.** Le total monte ligne par ligne : contagion, cartes, combos, bulles. Le tampon tombe quand l’objectif est franchi, puis tu reçois tes pièces.
 6. **Mutation gratuite.** Tu en choisis une, et le virus change de nom.
 7. **Boutique.** Tu achètes des cartes, une relique ou un échantillon scellé, puis tu passes au mois suivant.
@@ -258,6 +258,17 @@ Tu as 2 actions par mois.
 
 Une action non utilisée rapporte une pièce si le mois est gagné.
 
+### Le jeu en direct
+
+Pendant le mois, tu joues sur le globe au lieu de regarder.
+
+- **Éternuements :** clique sur un pays pour éternuer dessus. Un pays encore sain reçoit ses premiers cas. Tu as 3 charges au plus, et une revient tous les 4 jours.
+- **Cibles :** cinq fois par mois, un cercle se referme sur un pays. Cette cible est gratuite. Elle vaut × 1,5, ou × 3 si tu cliques quand les cercles se touchent.
+- **Convois médicaux :** à partir de février, ils partent des pays riches. Arrêté, un convoi fait reculer le remède de 1 %. Arrivé, il le fait avancer de 1 %.
+- **Frénésie :** cibles, bulles et convois remplissent la jauge. Pleine, tous tes clics sont gratuits pendant 5 jours.
+
+La barre Espace vise la cible, arrête un convoi ou éclate une bulle, selon ce qui presse. Les cibles et les convois viennent de la seed : deux joueurs avec la même seed reçoivent les mêmes convois au même moment, tant qu’ils jouent pareil.
+
 ### Les bulles
 
 Des bulles apparaissent sur le globe pendant le mois. Clique dessus, ou appuie sur Espace pour éclater la plus ancienne. En éclater plusieurs à la suite fait monter la note. Une bulle ratée ne coûte rien.
@@ -442,8 +453,8 @@ Au début d’une partie, le jeu tire une année au sort. Tu peux la garder, rel
 | 1900 à 1929 | Très facile | remède à 35 % de sa vitesse | × 2,4 |
 | 1930 à 1959 | Facile | 45 % | × 2,05 |
 | 1960 à 1989 | Moyen | 55 % | × 1,8 |
-| 1990 à 2019 | Difficile | 67 % | × 1,62 |
-| 2020 à 2029 | Très difficile | 78 % | × 1,44 |
+| 1990 à 2019 | Difficile | 69 % | × 1,5 |
+| 2020 à 2029 | Très difficile | 80 % | × 1,34 |
 
 - La population suit l’année. À partir d’avril, les objectifs suivent la population.
 - Avant 1960, ton virus voyage en bateau plutôt qu’en avion, et les brèves parlent de télégraphe et de tramways.
@@ -504,22 +515,19 @@ Le menu permet de réduire les secousses, les flashs et les mouvements. Le jeu s
 
 ## 16. Difficulté mesurée
 
-Des joueurs automatiques ont testé l’équilibrage. Les mêmes seeds redonnent les mêmes résultats.
+Des joueurs automatiques ont testé l’équilibrage avec le jeu en direct, sur 40 parties par ligne (`guide.js 40 2000`). Les mêmes seeds redonnent les mêmes résultats.
 
-| Joueur | Parties | Résultat |
+| Époque | Bon joueur : Terre finie | Débutant : Terre finie |
 | --- | --- | --- |
-| Suit la prévision, joue ses 2 actions, éclate 3 bulles sur 4 | 180 (`guide.js 60` avec les départs 200, 600 et 900) | Termine la Terre 77 fois, soit 43 % |
-| Le même, mais encaisse dès que possible | les mêmes 180 (mode `encaisse`) | Termine la Terre 68 fois, soit 38 % |
-| Débutant : départ au hasard, une action par mois, choix souvent au hasard | 60 (départ 200) | Ne termine jamais la Terre, et perd le plus souvent vers le mois d’avril |
-| Joue entièrement au hasard | 60 (`balance.js 60 wins hasard`) | Ne termine jamais la Terre, et perd presque toujours avant mai |
+| 1900 à 1929 | non remesuré | 90 % |
+| 1960 à 1989 | non remesuré | 38 % |
+| 1990 à 2019 | 93 % | 18 % |
+| 2020 à 2029 | 73 % | 10 % |
 
-Le premier joueur perd surtout à cause de l’objectif (93 défaites, en comptant janvier sur la deuxième planète), puis du remède (12). L’extinction n’arrive pas, car il l’évite. Un confinement survient dans 73 parties sur 180. Toutes ses Terres finies le sont en décembre.
+- **Bon joueur :** il suit la prévision, joue ses 2 actions, réussit trois cibles sur quatre et arrête trois convois sur quatre.
+- **Débutant :** il part au hasard, joue une action par mois, rate une cible et un convoi sur deux, et choisit souvent ses cartes au hasard.
 
-Jouer le mois entier fait donc un peu mieux qu’encaisser. En juillet, les souches qui ont Inversine posée finissent la Terre 25 fois sur 44, les autres 52 fois sur 94 : la carte n’est plus indispensable.
-
-Janvier, février et mars commencent presque toujours « En bonne voie ». D’avril à septembre, c’est le cas de trois mois sur quatre environ, puis de 65 % en octobre et 40 % en décembre. Le défi est presque toujours réussi jusqu’en août, puis une fois sur deux en octobre et novembre.
-
-Un choix de carte ou de mutation change les nouvelles infections de 15 % ou plus presque tous les mois jusqu’en septembre, puis dans 88 % des mois d’octobre et 59 % des mois de novembre.
+En 2020, le bon joueur ne perd qu’à cause du remède. Le débutant perd surtout en ratant l’objectif.
 
 Ces chiffres ne remplacent pas l’avis de vrais joueurs, surtout sur le rythme et le plaisir.
 

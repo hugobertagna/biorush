@@ -100,8 +100,8 @@ const ERES=[
  {id:'1900',de:1900,a:1929,niv:'Très facile',lab:.35,f:2.4,mer:1,txt:'Presque aucun laboratoire'},
  {id:'1930',de:1930,a:1959,niv:'Facile',lab:.45,f:2.05,mer:1,txt:'Quelques laboratoires, soins limités'},
  {id:'1960',de:1960,a:1989,niv:'Moyen',lab:.55,f:1.8,txt:'Vraie recherche, médecine moderne'},
- {id:'1990',de:1990,a:2019,niv:'Difficile',lab:.67,f:1.62,txt:'Laboratoires connectés'},
- {id:'2020',de:2020,a:2029,niv:'Très difficile',lab:.78,f:1.44,txt:'Remède très rapide, soins partout'}];
+ {id:'1990',de:1990,a:2019,niv:'Difficile',lab:.69,f:1.5,txt:'Laboratoires connectés'},
+ {id:'2020',de:2020,a:2029,niv:'Très difficile',lab:.8,f:1.34,txt:'Remède très rapide, soins partout'}];
 // population mondiale en milliards, arrondie, reliée par des droites
 const PEUPLE=[[1900,1.65],[1930,2.07],[1950,2.5],[1960,3.02],[1970,3.69],[1980,4.44],[1990,5.32],[2000,6.15],[2010,6.99],[2020,7.89],[2026,8.3],[2030,8.57]];
 const HUBS=[['Washington',"États-Unis",38.9,-77,200,'AmN','t',.95,0,1],
