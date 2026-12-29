@@ -1,0 +1,52 @@
+# Biorush
+
+**[Jouer dans le navigateur](https://hugobertagna.github.io/biorush/)**
+
+Pars d’un seul malade et contamine la planète, mois après mois. Biorush mélange un jeu de cartes à combos et une carte du monde qui s’infecte en direct.
+
+![Écran titre : la Terre en train d’être contaminée](docs/titre.jpg)
+
+## Le jeu
+
+- Choisis un microbe, donne-lui un nom et pars de n’importe quel pays.
+- Pose des cartes dont les familles vont ensemble : les combos multiplient les infections.
+- Atteins l’objectif du mois avant que les chercheurs trouvent le remède.
+- Chaque mois, une mutation gratuite renforce ta souche et change son nom.
+- Après décembre, ton virus part vers une planète deux fois plus peuplée.
+- Chaque seed se copie et se partage. La partie du jour est la même pour tout le monde.
+
+| Microbes | Labo | Monde |
+| --- | --- | --- |
+| ![Choix du microbe](docs/microbes.jpg) | ![Le labo et ses cartes](docs/labo.jpg) | ![La propagation](docs/monde.jpg) |
+
+Sur téléphone, joue en mode paysage. Les secousses et les flashs se coupent dans les réglages.
+
+## Jouer hors ligne
+
+Télécharge le dépôt et ouvre `index.html` dans Chrome, Edge ou Firefox. Garde le dossier `sons` à côté.
+
+## Le code
+
+JavaScript, WebGL2 et Web Audio, sans dépendance. Les microbes et les cartes sont modélisés dans Blender.
+
+- `src/engine.js` : règles, seeds, propagation et score
+- `src/data.js` : microbes, cartes, combos, reliques, mutations, événements
+- `src/main.js` et `src/style.css` : écrans et animations
+- `src/gfx.js`, `src/planet.js`, `src/sky.js` : microbes, planètes et espace
+- `src/audio.js` et `sons/` : musique et effets
+- `blender/make_molecules.py` : modèles 3D
+
+```
+node build.js                      construit index.html et Biorush.html
+node --test test/engine.test.js    lance les tests des règles
+node test/guide.js 60              mesure la difficulté
+node test/play.js scenario.js      joue dans un vrai Chrome sans fenêtre
+```
+
+Toutes les règles sont décrites dans [BIORUSH.md](BIORUSH.md). Pour changer les sons, lis [SONS.md](SONS.md).
+
+## Crédits
+
+Les microbes, les cartes et leurs effets sont une fiction de jeu.
+
+Sons créés avec [ElevenLabs](https://elevenlabs.io). Style revu avec la méthode [unslop](https://github.com/heydamir/unslop) de Damir Sokolovsky (@heydamir), CC BY 4.0.
