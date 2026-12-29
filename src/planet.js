@@ -59,7 +59,7 @@ const FB=`float fb(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=p.y
 uniform vec2 z;vec3 dirOf(vec2 u){float a=(u.x-.5)*6.2831853,b=(.5-u.y)*3.14159265;return vec3(cos(b)*sin(a),sin(b),cos(b)*cos(a));}
 `;
 const FS=`#version 300 es
-${NO}uniform sampler2D A,I,S,K,T0,L0,N0;uniform mat3 R;uniform float cam,s,time,ht,ring,heat,tw;uniform int aa;uniform vec2 c;uniform vec3 P[8];uniform float cloud;out vec4 o;
+${NO}uniform sampler2D A,I,S,K,T0,L0,N0;uniform mat3 R;uniform float cam,s,time,ht,ring,heat,tw,fut;uniform int aa;uniform vec2 c;uniform vec3 P[8];uniform float cloud;out vec4 o;
 const vec3 ink=vec3(.03,.05,.07),red=vec3(.86,.07,.11),fire=vec3(1.,.46,.10),hotc=vec3(1.,.84,.42),L=normalize(vec3(-.55,.62,.56)),RN=normalize(vec3(.28,.9,.34));
 const float O=1.030,TX=.0030680;bool need;
 // rayon du sol et distance signée à la côte (en radians)
@@ -78,6 +78,8 @@ vec4 shade(vec2 f){vec2 q=(f-c)/s;vec3 ro=vec3(0,0,cam),d=normalize(vec3(q,-cam)
     float cell=a.b,wc=clamp(40.*pw/sqrt(max(mu,.2)),.15,.34),sh=.5+.5*min(1.,cell/wc),k1=c1.g*.98+.001,k2=c2.g*.98+.001,i1=step(k1,g.r),i2=step(k2,g2.r),d1=step(k1,g.g),d2=step(k2,g2.g),inf=mix(i2,i1,sh),ded=mix(d2,d1,sh),F=g.r,bord=c1.r!=c2.r?1.:0.,ln=1.-smoothstep(wc*.35,wc*1.25,cell),br=bord*(1.-smoothstep(wc*.7,wc*1.7,cell));
     // de près, la limite entre malades et sains est relue sur 4 points pour rester lisse
     float fs=i1,fc=cell;if(i1!=i2&&cell<.45&&pw<.0026){vec2 tp=u*vec2(2048.,1024.)-.5,tf=fract(tp);ivec2 t4=ivec2(floor(tp));float w4=0.;for(int j=0;j<4;j++){ivec2 q4=ivec2((t4.x+(j&1))&2047,clamp(t4.y+(j>>1),0,1023)),e4=ivec2(texelFetch(I,q4,0).rg*255.+.5);vec4 c4=texelFetch(L0,e4,0);float s4=texelFetch(S,ivec2(int(c4.r*255.+.5),0),0).r>=c4.g*.98+.001?1.:-1.;w4+=s4*texelFetch(A,q4,0).b*((j&1)==1?tf.x:1.-tf.x)*((j>>1)==1?tf.y:1.-tf.y);}inf=smoothstep(-wc*.6,wc*.6,w4);fs=step(0.,w4);fc=abs(w4);}
+    // Terre du futur : rues de néon entre les blocs, fenêtres allumées jour et nuit
+    if(fut>0.){float nl=exp(-cell*cell*46.),w1=65.*pw/sqrt(max(mu,.2)),gh2=h1(floor(v*190.));vec3 nc=c1.b<.42?vec3(.05,.80,1.):c1.b<.74?vec3(1.,.10,.72):vec3(1.,.58,.10);float al2=(1.-inf)*lm;E+=nc*nl*(.55+.25*sin(time*1.6+c1.b*20.))*al2;E+=mix(vec3(1.,.82,.5),nc,.45)*step(.62,gh2)*(.35+.65*h1(floor(v*190.)+7.))*.55*smoothstep(1.4,.3,w1*3.)*smoothstep(.1,.5,cell)*al2;}
     // un pays touché se teinte, même là où il n'y a pas encore de malades
     float on=step(.001,F)*lm;C=mix(C,C*vec3(.90,.48,.46)+vec3(.05,0.,.01),on*(.30+.22*F)*(1.-inf));city*=1.-inf;
     C=mix(C,vec3(.50,.03,.06),on*br*.42*(1.-inf));
@@ -149,7 +151,7 @@ void main(){vec2 u=gl_FragCoord.xy/z;vec3 v=dirOf(u);
 #endif
 }`;
 const Q=GFX.Gfx.prototype;
-Q.planetInit=function(){const g=this.g,L=(f,un)=>GFX.lazy(g,VS,f,un),c=['A','B0','P','B','z'];this.pl={f:L(FS,['A','I','S','K','T0','L0','N0','R','cam','s','time','ht','ring','heat','aa','c','P','cloud','tw']),c0:L(BC(0),c),c1:L(BC(1),c),b:L(BK,['z']),v:g.createVertexArray(),t:new Map(),w:g.getParameter(g.MAX_TEXTURE_SIZE)>=4096?4096:2048}};
+Q.planetInit=function(){const g=this.g,L=(f,un)=>GFX.lazy(g,VS,f,un),c=['A','B0','P','B','z'];this.pl={f:L(FS,['A','I','S','K','T0','L0','N0','R','cam','s','time','ht','ring','heat','aa','c','P','cloud','tw','fut']),c0:L(BC(0),c),c1:L(BC(1),c),b:L(BK,['z']),v:g.createVertexArray(),t:new Map(),w:g.getParameter(g.MAX_TEXTURE_SIZE)>=4096?4096:2048}};
 Q.planet=function(D,view,R,pal,o={}){const g=this.g;if(g.isContextLost())return;g.activeTexture(g.TEXTURE0);
  if(!this.pret())return;
  const tex=(d,w,h,f,i=g.RGBA,e=g.RGBA)=>{const x=g.createTexture();g.bindTexture(g.TEXTURE_2D,x);g.pixelStorei(g.UNPACK_ALIGNMENT,1);g.texImage2D(g.TEXTURE_2D,0,i,w,h,0,e,g.UNSIGNED_BYTE,d);g.pixelStorei(g.UNPACK_ALIGNMENT,4);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,f);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,f===g.NEAREST?f:g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);return x};
@@ -161,7 +163,7 @@ Q.planet=function(D,view,R,pal,o={}){const g=this.g;if(g.isContextLost())return;
   const al=mk(X.c0,X.w),nm=mk(X.c1,2048);g.deleteTexture(b);t=[a,tex(D.I,TW,TH,g.NEAREST),al,nm,tex(D.ct,CW,CH,g.NEAREST),tex(D.st,256,1,g.NEAREST)];D.neuf=0;X.t.set(D,t)}
  g.useProgram(X.f.p);const U=X.f.u;t.forEach((x,i)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(g.TEXTURE_2D,x)});g.texSubImage2D(g.TEXTURE_2D,0,0,0,256,1,g.RGBA,g.UNSIGNED_BYTE,D.st);if(D.neuf){D.neuf=0;g.activeTexture(g.TEXTURE4);g.texSubImage2D(g.TEXTURE_2D,0,0,0,CW,CH,g.RGBA,g.UNSIGNED_BYTE,D.ct)}
  ['A','I','T0','N0','L0','S','K'].forEach((n,i)=>g.uniform1i(U[n],i));g.activeTexture(g.TEXTURE6);g.bindTexture(g.TEXTURE_2D,X.k);
- const d=this.d,ex=view.s*d*(o.ring?2.05:1.75),cx=view.x*d,cy=(this.h-view.y)*d;g.uniformMatrix3fv(U.R,false,R);g.uniform1f(U.cam,view.cam);g.uniform1f(U.s,view.s*d);g.uniform1f(U.time,o.time||0);g.uniform1f(U.ht,6*d);g.uniform1f(U.ring,+o.ring||0);g.uniform1f(U.heat,o.heat||0);g.uniform1f(U.tw,X.w);g.uniform1i(U.aa,Math.min(this.q||4,d>=1.75?2:4));g.uniform2f(U.c,cx,cy);g.uniform3fv(U.P,P8);g.uniform1f(U.cloud,o.cloud?1:0);
+ const d=this.d,ex=view.s*d*(o.ring?2.05:1.75),cx=view.x*d,cy=(this.h-view.y)*d;g.uniformMatrix3fv(U.R,false,R);g.uniform1f(U.cam,view.cam);g.uniform1f(U.s,view.s*d);g.uniform1f(U.time,o.time||0);g.uniform1f(U.ht,6*d);g.uniform1f(U.ring,+o.ring||0);g.uniform1f(U.heat,o.heat||0);g.uniform1f(U.tw,X.w);g.uniform1i(U.aa,Math.min(this.q||4,d>=1.75?2:4));g.uniform2f(U.c,cx,cy);g.uniform3fv(U.P,P8);g.uniform1f(U.fut,o.fut||0);g.uniform1f(U.cloud,o.cloud?1:0);
  g.enable(g.SCISSOR_TEST);g.scissor(Math.floor(cx-ex),Math.floor(cy-ex),Math.ceil(ex*2),Math.ceil(ex*2));g.disable(g.DEPTH_TEST);g.enable(g.BLEND);g.blendFuncSeparate(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA,g.ONE,g.ONE_MINUS_SRC_ALPHA);g.bindVertexArray(X.v);g.drawArrays(g.TRIANGLES,0,3);g.disable(g.BLEND);g.disable(g.SCISSOR_TEST);g.enable(g.DEPTH_TEST);g.activeTexture(g.TEXTURE0)};
 // point de la planète sous le curseur : {v, i} ou null
 const pick=(D,view,R,x,y)=>{const q=[(x-view.x)/view.s,(view.y-y)/view.s,-view.cam],l=Math.hypot(...q),d=q.map(a=>a/l),b=view.cam*d[2],m2=view.cam**2-b*b;if(m2>1.024)return null;const t=-b-Math.sqrt(1.024-m2),w=[d[0]*t,d[1]*t,view.cam+d[2]*t],v=[0,3,6].map(i=>R[i]*w[0]+R[i+1]*w[1]+R[i+2]*w[2]),n=Math.hypot(...v),u=v.map(a=>a/n),X=Math.min(TW-1,Math.floor((Math.atan2(u[0],u[2])/6.2831853+.5)*TW)),Y=Math.min(TH-1,Math.floor((.5-Math.asin(u[1])/Math.PI)*TH)),k=Y*TW+X;return D.A[k*4]<120||!D.bm[k]?null:{v:u,i:D.ct[(D.I[k*4]|D.I[k*4+1]<<8)*4]}};

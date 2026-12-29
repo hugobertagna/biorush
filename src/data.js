@@ -101,9 +101,11 @@ const ERES=[
  {id:'1930',de:1930,a:1959,niv:'Facile',lab:.45,f:2.05,mer:1,txt:'Quelques laboratoires, soins limités'},
  {id:'1960',de:1960,a:1989,niv:'Moyen',lab:.55,f:1.8,txt:'Vraie recherche, médecine moderne'},
  {id:'1990',de:1990,a:2019,niv:'Difficile',lab:.69,f:1.5,txt:'Laboratoires connectés'},
- {id:'2020',de:2020,a:2029,niv:'Très difficile',lab:.8,f:1.34,txt:'Remède très rapide, soins partout'}];
+ {id:'2020',de:2020,a:2029,niv:'Très difficile',lab:.8,f:1.34,txt:'Remède très rapide, soins partout'},
+ // la Terre du futur ne sort jamais au hasard : il faut la choisir
+ {id:'2400',de:2400,a:2499,niv:'Presque impossible',lab:.95,f:1.2,futur:1,cv:.02,txt:'Des IA cherchent le remède jour et nuit'}];
 // population mondiale en milliards, arrondie, reliée par des droites
-const PEUPLE=[[1900,1.65],[1930,2.07],[1950,2.5],[1960,3.02],[1970,3.69],[1980,4.44],[1990,5.32],[2000,6.15],[2010,6.99],[2020,7.89],[2026,8.3],[2030,8.57]];
+const PEUPLE=[[1900,1.65],[1930,2.07],[1950,2.5],[1960,3.02],[1970,3.69],[1980,4.44],[1990,5.32],[2000,6.15],[2010,6.99],[2020,7.89],[2026,8.3],[2030,8.57],[2400,12],[2500,12.6]];
 const HUBS=[['Washington',"États-Unis",38.9,-77,200,'AmN','t',.95,0,1],
  ['Los Angeles',"États-Unis",36,-115,145,'AmN','t',.95,0,0],
  ['Ottawa',"Canada",47,-78,30,'AmN','f',.9,0,1],
@@ -234,6 +236,13 @@ const KITS=[
 ];
 const NOMS=['Morvex','Kelvara','Zorbax','Osmira','Valkyn','Nérovir','Talvine','Lumbrax','Thorvine','Virelle','Kordova','Selmyra','Brumavir','Ravinia','Oxalie','Nosmir'];
 // départ direct sur une autre planète : la vitesse des labos est celle d'une époque
-const ASTRES=[null,{niv:'Moyen',ere:'1960',f:.8,l:1.4},{niv:'Difficile',ere:'1990',f:.68,l:1.6},{niv:'Très difficile',ere:'2020',f:.7,l:1.4}];
-root.DATA={ASTRES,TAGS,STATS,CORES,MOLS,EDITIONS,REACT,RELICS,HUBS,POP,ERES,PEUPLE,TRAITS,MONTHS,BONUS,EVENTS,BOSSES,KITS,NOMS};
+const ASTRES=[null,{niv:'Moyen',ere:'1960',f:.8,l:1.4},{niv:'Difficile',ere:'1990',f:.68,l:1.6},{niv:'Très difficile',ere:'2020',f:.7,l:1.4},{niv:'Aléatoire',ere:'2020',f:1,l:1}];
+// planète aléatoire : un type, une population tirée entre 10^lo et 10^hi. l : remède, f : combos, res : contagion, pan : panique, imm : familles sans combo, g : taille à l'écran
+const SAUVAGES=[
+ {id:'vierge',name:'Monde sauvage',txt:'Presque aucun chercheur',niv:'Facile',n:2,lo:7.5,hi:9.7,l:.5,f:1.5,res:1,pan:1,imm:1,g:1},
+ {id:'geante',name:'Planète géante',txt:'Une foule immense à contaminer',niv:'Moyen',n:3,lo:11,hi:12.8,l:1.3,f:.62,res:1,pan:1,imm:1,g:1.08},
+ {id:'micro',name:'Micro-planète',txt:'Peu d’habitants, mais très résistants',niv:'Difficile',n:4,lo:5.1,hi:6.6,l:1.45,f:.7,res:.8,pan:1,imm:2,g:.68},
+ {id:'ruche',name:'Planète-ruche',txt:'La panique monte 2 fois plus vite',niv:'Difficile',n:4,lo:13.3,hi:15,l:1.3,f:.47,res:1,pan:2,imm:1,g:1.12},
+ {id:'savante',name:'Planète savante',txt:'Chercheurs super avancés, présents partout',niv:'Très difficile',n:5,lo:8.5,hi:10.6,l:1.15,f:.85,res:1,pan:1,imm:1,g:1}];
+root.DATA={SAUVAGES,ASTRES,TAGS,STATS,CORES,MOLS,EDITIONS,REACT,RELICS,HUBS,POP,ERES,PEUPLE,TRAITS,MONTHS,BONUS,EVENTS,BOSSES,KITS,NOMS};
 })(typeof window!=='undefined'?window:globalThis);

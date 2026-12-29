@@ -159,3 +159,25 @@ test('stats : un ancien carnet gagne des compteurs à zéro, puis chaque mois es
   const s = E.newRun('ABCD-EFGH', 'std', 'P1'); E.chooseCore(s, s.coreOffer[0], 'Test'); const S = E.launch(s, 0); while (!S.done) E.tick(S);
   const f = E.finish(s, S), n = E.carnet(c, s, f).c; A.equal(n.st.mois, 1); A.equal(n.st.ok, f.win ? 1 : 0); A.equal(s.hist.length, 1); A.ok(n.astres[1] >= 1); A.deepEqual(n.eres, {});
 });
+
+// ---- planète aléatoire et Terre du futur
+const P4 = seed => E.newRun(seed, 'std', 'P4');
+test('planète aléatoire : même seed, même monde ; tous les types et des populations extrêmes sortent', () => {
+  const t = {}; let lo = 1e99, hi = 0;
+  for (let i = 0; i < 300; i++) { const s = P4('ALEA' + i), v = E.sauvage(s), w = E.world(s); A.deepEqual(v, E.sauvage(P4('ALEA' + i)));
+    t[v.id] = 1; lo = Math.min(lo, v.pop); hi = Math.max(hi, v.pop); A.ok(Math.abs(w.total * 1e6 / v.pop - 1) < 1e-6); A.equal(E.immuns(s, 4).length, v.imm); A.deepEqual(E.restore(JSON.stringify(s)), s) }
+  A.equal(Object.keys(t).length, 5); A.ok(lo < 3e5, 'min ' + lo); A.ok(hi > 5e14, 'max ' + hi);
+});
+test('planète aléatoire : objectifs croissants et sous la population, trois années de suite', () => {
+  for (let i = 0; i < 80; i++) for (const k of ['std', 'collec']) { const s = E.newRun('OBJ' + i, k, 'P4');
+    for (let n = 1; n <= 36; n++) { const q = E.quotaOf(s, n); A.ok(q < E.popN(s, n) * .95, i + ' mois ' + n); if (n % 12 !== 1) A.ok(q > E.quotaOf(s, n - 1), i + ' mois ' + n) } }
+});
+test('planète aléatoire : les malades restent des nombres valides et le record de la Terre ne bouge pas', () => {
+  for (let i = 0; i < 15; i++) { const s = P4('JEU' + i); E.chooseCore(s, s.coreOffer[0], 'x'); const S = E.launch(s, 0); while (!S.done) E.tick(S);
+    A.ok(S.h.every(h => h.S >= 0 && h.I >= 0 && Number.isFinite(h.I))); const f = E.finish(s, S), c = E.carnet({ v: 1, best: 5 }, s, f).c; A.equal(c.best, 5); A.ok(c.astres[4] >= 1); A.deepEqual(c.eres, {}) }
+});
+test('Terre du futur : jamais tirée au sort, seed par année, drones à 2 %', () => {
+  for (let i = 0; i < 400; i++) A.notEqual(E.newRun('SORT' + i).ere, '2400');
+  const s = E.newRun('NEON', 'std', 2432); A.equal(s.ere, '2400'); A.equal(s.an, 2432); A.ok(E.world(s).futur); A.ok(E.world(s).hubs.every(h => !h.cap || h.name.startsWith('Néo-')));
+  A.ok(DATA.HUBS.every(h => !h.name.startsWith('Néo-'))); E.chooseCore(s, s.coreOffer[0], 'x'); A.equal(E.launch(s, 0).cvk, .02);
+});

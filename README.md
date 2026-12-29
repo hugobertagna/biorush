@@ -9,7 +9,8 @@ Biorush mélange un jeu de cartes à combos et une carte du monde qui s’infect
 ## Le jeu
 
 - Tire ou choisis une année, de 1900 (très facile) aux années 2020 (très difficile) : plus elle est récente, plus les labos vont vite.
-- Ou commence directement sur une autre planète, parmi trois mondes inventés par la seed.
+- Ou commence sur une autre planète, dont une tirée au hasard, de 130 000 habitants à un million de milliards.
+- Ou tente la Terre de 2400 : IA, sphère de Dyson et voitures volantes. Presque impossible.
 - Choisis un microbe, donne-lui un nom et pars de n’importe quel pays.
 - Pose des cartes dont les familles vont ensemble : les combos multiplient les infections.
 - Atteins l’objectif du mois avant que les chercheurs trouvent le remède.

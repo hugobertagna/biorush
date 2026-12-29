@@ -24,9 +24,16 @@ const DOUX=['ports','ciel','silence','gel'];
 // époque : sans choix, la seed tire une tranche puis une année précise ; un nombre donne l'année exacte
 const ereDe=st=>D.ERES.find(e=>e.id===st.ere),anneeDe=(seed,e)=>e.de+Math.floor(mul(hash(seed+'|annee|'+e.id))()*(e.a-e.de+1));
 const ereAt=an=>D.ERES.find(e=>an>=e.de&&an<=e.a)||null;
-function epoque(seed,x){const s=normSeed(seed),as=/^P([1-3])$/i.exec(x||'');if(s==='EGGM-OON')return{ere:'1960',an:1969,pd:0};if(as)return{ere:D.ASTRES[as[1]].ere,an:2026,pd:+as[1]};if(typeof x==='number'&&ereAt(x))return{ere:ereAt(x).id,an:x,pd:0};const e=D.ERES.find(q=>q.id===x)||D.ERES[Math.floor(mul(hash(s+'|epoque'))()*D.ERES.length)];return{ere:e.id,an:anneeDe(s,e),pd:0}}
+const PASSE=D.ERES.filter(e=>!e.futur);
+function epoque(seed,x){const s=normSeed(seed),as=/^P([1-4])$/i.exec(x||'');if(s==='EGGM-OON')return{ere:'1960',an:1969,pd:0};if(as)return{ere:D.ASTRES[as[1]].ere,an:2026,pd:+as[1]};if(typeof x==='number'&&ereAt(x))return{ere:ereAt(x).id,an:x,pd:0};const e=D.ERES.find(q=>q.id===x)||PASSE[Math.floor(mul(hash(s+'|epoque'))()*PASSE.length)];return{ere:e.id,an:anneeDe(s,e),pd:0}}
 function peuple(an){const l=D.PEUPLE;let i=1;while(i<l.length-1&&l[i][0]<an)i++;const[a,x]=l[i-1],[b,y]=l[i];return Math.round((x+(y-x)*(an-a)/(b-a))*1e3)*1e6}
 const popOf=st=>peuple(st.an);
+// planète aléatoire (départ P4) : type et population tirés de la seed. pop : habitants, écrits avec 2 chiffres utiles
+const sauvage=st=>{if(st.pd!==4)return null;const r=mul(hash(st.seed+'|sauvage')),t=D.SAUVAGES[Math.floor(r()*D.SAUVAGES.length)];return{...t,pop:+Math.pow(10,t.lo+r()*(t.hi-t.lo)).toPrecision(2)}};
+// habitants de la planète où se joue le mois n
+const popN=(st,n=st.round)=>{const a=Math.floor((n-1)/12),v=sauvage(st);return v?v.pop*Math.pow(2,a):popOf(st)*Math.pow(2,(st.pd||0)+a)};
+// échelle d'une planète aléatoire : 1 = la Terre ; les objectifs et la vitesse suivent l'ordre de grandeur de sa population
+const echelle=(st,n=st.round)=>st.pd!==4?1:n>12?(Math.log10(popN(st,n)*.55)-1)/(Math.log10(4.6e9)-1):(Math.log10(popN(st,n)*.5)-1)/(Math.log10(4.15e9)-1);
 function newRun(seed,kit,ere){
  seed=normSeed(seed)||newSeed();
  const st={v:3,kit:D.KITS.some(k=>k.id===kit)?kit:'std',jour:null,...epoque(seed,ere),w:null,seed,rngs:{},round:1,phase:'core',money:6,slots:4,build:[],bag:[],relics:[],core:null,name:'Bio',names:[],nom:{p:'',r:'Bio',s:''},vis:[],pack:null,drifts:[],hist:[],edits:2,log:{best:0,total:0,infected:0,deaths:0,by:{},combo:null},uid:1};
@@ -59,10 +66,10 @@ const eventOf=st=>D.EVENTS.find(e=>e.id===st.events[(st.round-1)%120]);
 const monthOf=st=>(st.round-1)%12,annee=st=>Math.floor((st.round-1)/12),planetOf=st=>(st.pd||0)+annee(st);
 function quota(n){const p=Math.floor((n-1)/12),m=(n-1)%12;return p?SUITE[m]*Math.pow(2,p):QUOTAS[m]}
 // objectif du mois, kit compris ; toujours atteignable
-const quotaOf=(st,n=st.round)=>{const pk=popOf(st)/D.POP*(n<4?1:Math.pow(2,st.pd||0)),q=n<4||pk===1?quota(n):+(quota(n)*pk).toPrecision(2);return st.kit==='collec'?Math.round(Math.min(q*1.15,(q+popOf(st)*Math.pow(2,(st.pd||0)+Math.floor((n-1)/12))*.93)/2)):q};
+const quotaOf=(st,n=st.round)=>{if(st.pd===4){const m=(n-1)%12,q=+Math.pow(10,1+(Math.log10(n>12?SUITE[m]:QUOTAS[m])-1)*echelle(st,n)).toPrecision(2);return Math.round(st.kit==='collec'?Math.min(q*1.15,(q+popN(st,n)*.93)/2):q)}const pk=popOf(st)/D.POP*(n<4?1:Math.pow(2,st.pd||0)),q=n<4||pk===1?quota(n):+(quota(n)*pk).toPrecision(2);return st.kit==='collec'?Math.round(Math.min(q*1.15,(q+popOf(st)*Math.pow(2,(st.pd||0)+Math.floor((n-1)/12))*.93)/2)):q};
 // défi facultatif : avec de l’avance, 1,5 fois les infectés de départ, sans dépasser la moitié des habitants encore sains. Le rater ne fait pas perdre ; 0 = pas de défi
 function defiOf(st,n=st.round){const q=quotaOf(st,n),w=st.w;if(st.phase==='sim'&&n===st.round&&w)return Math.round(w.defi*1e6);if(!w||st.warp||n!==(st.phase==='shop'?st.round+1:st.round))return 0;
- const i=w.infected,T=popOf(st)/1e6*Math.pow(2,(st.pd||0)+Math.floor((n-1)/12));const d=Math.floor(Math.min(i*K.av,i+Math.max(0,K.wo*T-i)*.5)*1e6);return d>q?d:0}
+ const i=w.infected,T=st.pd===4?popN(st,n)/1e6:popOf(st)/1e6*Math.pow(2,(st.pd||0)+Math.floor((n-1)/12));const d=Math.floor(Math.min(i*K.av,i+Math.max(0,K.wo*T-i)*.5)*1e6);return d>q?d:0}
 const avance=(st,n=st.round)=>defiOf(st,n)>0;
 function chooseCore(st,id,name){if(st.phase!=='core'||!st.coreOffer.includes(id))return false;st.core=id;setName(st,name);
  const r=R(st,'depart');st.phase='lab';
@@ -83,7 +90,7 @@ function tagsOf(it){const m=mol(it.id);return m.tags.concat(it.xt?[it.xt]:[])}
 const MAXCO=K.mc;
 // Lecture complète de la souche : stats + liste ordonnée des multiplicateurs visibles.
 // dès la 2e planète, une ou deux familles ne servent plus à rien : il faut changer de cartes
-function immuns(st,p=planetOf(st)){return p<1?[]:shuf(mul(hash(st.seed+'|immun|'+p)),T).slice(0,p>1&&p!==st.pd?2:1)}
+function immuns(st,p=planetOf(st)){return p<1?[]:shuf(mul(hash(st.seed+'|immun|'+p)),T).slice(0,p===4&&st.pd===4?sauvage(st).imm:p>1&&p!==st.pd?2:1)}
 function strain(st){
  const s={inf:0,let:0,fur:0,air:0,mer:0,sol:0},tags={},steps=[],late=[];T.forEach(t=>tags[t]=0);
  const add=(o,k=1)=>{for(const q in o)s[q]+=o[q]*k},c=core(st),ev=eventOf(st).id,bo=(bossOf(st)||{}).id;
@@ -139,15 +146,17 @@ function risk(s){const{beta,mu,rec}=params(s),mv=s.air+s.mer+s.sol,q=(mu+rec)/be
  return{l:0,t:'Souche stable.'}}
 // ---- mondes : la Terre, puis des planètes générées par la seed, deux fois plus peuplées à chaque saut
 const vec=(lat,lon)=>{const a=lat*Math.PI/180,o=lon*Math.PI/180;return[Math.cos(a)*Math.sin(o),Math.sin(a),Math.cos(a)*Math.cos(o)]},dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],WC={};
-function world(st){const p=planetOf(st),k=st.seed+p+'|'+st.an;if(WC[k])return WC[k];const r=mul(hash(st.seed+'|planete|'+p)),w={p,name:'Terre',hubs:null,land:null};
- if(!p){const k=popOf(st)/1e6/D.HUBS.reduce((a,h)=>a+h.pop,0);w.hubs=D.HUBS.map(h=>({...h,pop:h.pop*k}));w.trait=D.TRAITS[0]}
+function world(st){const p=planetOf(st),k=st.seed+p+'|'+st.an+(st.pd===4?'x':'');if(WC[k])return WC[k];const r=mul(hash(st.seed+'|planete|'+p)),w={p,name:'Terre',hubs:null,land:null};
+ if(!p){const k=popOf(st)/1e6/D.HUBS.reduce((a,h)=>a+h.pop,0);w.hubs=D.HUBS.map(h=>({...h,pop:h.pop*k}));w.trait=D.TRAITS[0];
+  if(ereDe(st).futur){w.futur=1;for(const h of w.hubs){h.name='Néo-'+h.name.replace(/^(Le |La |L’|L')/,'');h.dev=+(.7+h.dev*.3).toFixed(2)}}}
  else{const A=['Vo','Ka','Ze','Or','Thu','My','Xa','Bré','Lu','Ny','Qui','Sor','Ix','Eo','Dra'],B=['ra','lis','nth','mo','ré','gon','via','ska','dor','phe','zul','ta'],C=['','','n','s','x','ia'],nm=()=>pick(r,A)+pick(r,B)+pick(r,C);
   w.trait=D.TRAITS[1+Math.floor(r()*(D.TRAITS.length-1))];w.name=nm()+' '+['II','III','IV','V','VI','VII'][Math.floor(r()*6)];
   const N=6+Math.floor(r()*4),bl=[];for(let i=0;i<N;i++){const y=1.5*r()-.75,o=r()*6.283,q=Math.sqrt(1-y*y);bl.push({c:[q*Math.sin(o),y,q*Math.cos(o)],r:.3+r()*.42,f:[2+r()*4,2+r()*4,r()*6]})}
   w.land=v=>{for(let i=0;i<N;i++){const b=bl[i],a=Math.acos(Math.max(-1,Math.min(1,dot(v,b.c))));if(a<b.r*(1+.22*Math.sin(v[0]*b.f[0]*3+b.f[2])+.2*Math.sin(v[1]*b.f[1]*3+v[2]*4)))return i+1}return 0};
   const pts=[],used=new Set();for(let t=0;t<9000&&pts.length<38;t++){const y=1.8*r()-.9,o=r()*6.283,q=Math.sqrt(1-y*y),v=[q*Math.sin(o),y,q*Math.cos(o)],l=w.land(v);if(!l||pts.some(x=>dot(x.v,v)>Math.cos(.21)))continue;let n;do n=nm();while(used.has(n));used.add(n);pts.push({v,l,n})}
   w.hubs=pts.map(x=>({name:x.n,pays:'',cap:true,lat:Math.asin(x.v[1])*57.29578,lon:Math.atan2(x.v[0],x.v[2])*57.29578,pop:Math.pow(10,1+r()*2.1),cont:'C'+x.l,clim:Math.abs(x.v[1])>.7?'f':Math.abs(x.v[1])<.35?'c':'t',dev:+(.1+r()*.9).toFixed(2),ile:false}));
-  const tot=w.hubs.reduce((a,h)=>a+h.pop,0),aim=popOf(st)/1e6*Math.pow(2,p);w.hubs.forEach(h=>h.pop*=aim/tot)}
+  const tot=w.hubs.reduce((a,h)=>a+h.pop,0),aim=st.pd===4?popN(st)/1e6:popOf(st)/1e6*Math.pow(2,p);w.hubs.forEach(h=>h.pop*=aim/tot);
+  if(st.pd===4&&p===4){const v=w.sv=sauvage(st);if(v.id==='savante')w.hubs.forEach(h=>h.dev=+(.7+h.dev*.3).toFixed(2));if(v.id==='vierge')w.hubs.forEach(h=>h.dev=+(h.dev*.5).toFixed(2))}}
  w.total=w.hubs.reduce((a,h)=>a+h.pop,0);
  // routes déduites de la géographie
  const V=w.hubs.map(h=>vec(h.lat,h.lon)),n=V.length,near=(i,f,k)=>[...V.keys()].filter(j=>j!==i&&f(j)).sort((a,b)=>dot(V[b],V[i])-dot(V[a],V[i])).slice(0,k),H=w.hubs,mk=()=>{const s=new Set();return{add:(i,j)=>s.add(Math.min(i,j)+'-'+Math.max(i,j)),get:()=>[...s].map(x=>x.split('-').map(Number))}};
@@ -156,13 +165,17 @@ function world(st){const p=planetOf(st),k=st.seed+p+'|'+st.an;if(WC[k])return WC
  w.routes={sol:sol.get(),mer:mer.get(),air:air.get()};return WC[k]=w}
 const ease=h=>{const v=Math.log10(h.pop+.01)-h.dev*1.6;return v>1.75?0:v>.9?1:2};
 // Une planète = un seul foyer mondial qui continue de mois en mois. Unité interne : millions de personnes.
+// part de l'objectif à gagner dans le mois, par rapport à la Terre : une grande planète demande des bonds plus grands
+const pas=st=>{const k=echelle(st),n=st.round,m=(n-1)%12;if(k===1||n<4||!m)return 1;const Q=n>12?SUITE:QUOTAS,r=Q[m]/Q[m-1];return(1-Math.pow(r,-k))/(1-1/r)};
+// ordre de grandeur d'un nombre de malades, ramené à la Terre
+const lg=(S,n)=>{const l=Math.log10(n*1e6+1);return S.k===1||l<=1?l:1+(l-1)/S.k};
 function launch(st,hub){
  if(st.phase!=='lab')return null;const but=quotaOf(st)*1e-6,defi=defiOf(st)*1e-6;const W=world(st),z=strain(st),ev=eventOf(st).id,bo=(bossOf(st)||{}).id,fresh=!st.w;
  if(fresh){if(!W.hubs[hub])return null;st.w={cure:0,infected:0,deaths:0,touched:0,collapsed:0,flash:false,days:0,panic:0,lock:0,start:hub,h:W.hubs.map(h=>({N:h.pop,S:h.pop,I:0,D:0,q:0,al:0,on:false,down:false}))};seed(st.w,hub,1e-6);if(egg(st))st.w.moon={N:.001969,S:.001969,I:0,D:0,on:false,full:false};
   if(has(st,'passe')){const r=R(st,'passe');let o;do o=Math.floor(r()*W.hubs.length);while(o===hub);seed(st.w,o,1e-6)}}
  const S=st.w,mo=st.round;if(fresh)st.money+=K.dp[ease(W.hubs[hub])];
- Object.assign(S,{lune:0,t:0,max:MOIS,z,act:bo==='radio'?0:2+(has(st,'hazmat')?1:0),chain:0,lastEv:-99,bestChain:0,M:1,mer:!!ereDe(st).mer,fo:(annee(st)?K.G:K.F)[monthOf(st)]*ereDe(st).f*(st.pd?D.ASTRES[st.pd].f:1),fixe:mo>3,done:false,why:'',enc:0,incub:0,fired:[],i0:S.infected,d0:S.deaths,
-  r:mul(hash(st.seed+'|sim|'+mo)),W,p:annee(st),jeu:{t:0,c:0,p:0,v:0,a:0,b:0,f:0},alertK:(has(st,'journal')?.7:1)*(ev==='panne'?.5:1)*(ev==='peur'?1.4:1),labK:ereDe(st).lab*(st.pd?D.ASTRES[st.pd].l:1)*(has(st,'sablier')?.8:1)*(bo==='court'?2:1)*Math.pow(1.6,annee(st))*(W.trait.id==='savants'?.75:1),panK:W.trait.id==='calme'?.5:1,ev,quota:but,defi,but:Math.max(but,defi),chute:0,pe:false,tb:0,
+ Object.assign(S,{lune:0,t:0,max:MOIS,z,act:bo==='radio'?0:2+(has(st,'hazmat')?1:0),chain:0,lastEv:-99,bestChain:0,M:1,mer:!!ereDe(st).mer,fo:(annee(st)?K.G:K.F)[monthOf(st)]*ereDe(st).f*(st.pd?D.ASTRES[st.pd].f:1)*(W.sv?W.sv.f:1)*pas(st),k:echelle(st),vit:mo===1?1:echelle(st),res:W.sv?W.sv.res:1,cvk:annee(st)?K.cv:ereDe(st).cv||K.cv,fixe:mo>3,done:false,why:'',enc:0,incub:0,fired:[],i0:S.infected,d0:S.deaths,
+  r:mul(hash(st.seed+'|sim|'+mo)),W,p:annee(st),jeu:{t:0,c:0,p:0,v:0,a:0,b:0,f:0},alertK:(has(st,'journal')?.7:1)*(ev==='panne'?.5:1)*(ev==='peur'?1.4:1),labK:ereDe(st).lab*(st.pd?D.ASTRES[st.pd].l:1)*(W.sv?W.sv.l:1)*(has(st,'sablier')?.8:1)*(bo==='court'?2:1)*Math.pow(1.6,annee(st))*(W.trait.id==='savants'?.75:1),panK:(W.trait.id==='calme'?.5:1)*(W.sv?W.sv.pan:1),ev,quota:but,defi,but:Math.max(but,defi),chute:0,pe:false,tb:0,
   rb:mul(hash(st.seed+'|bulles|'+mo)),bul:[],bulG:0,bp:0,bid:0,extra:{},tier:0,cv:0,first:!S.collapsed});
  {const b=S.but,c=Math.max(K.wo*W.total,b*1.01);S.tiers=(mo>3?[[1.15,.3],[1.4,.6],[1.8,.9]]:[[2,.3],[5,.6],[12,.9]]).map(([x,y])=>Math.min(b*x,b+(c-b)*y))}
  // bulles : quatre foyers en janvier, puis six mélangées
@@ -195,16 +208,16 @@ function tir(S,i,fr=0){if(!S||S.done||!S.h||!S.h[i])return null;const h=S.h[i],c
  if(neuf||c){const V=S.W.hubs.map(o=>vec(o.lat,o.lon));S.h.forEach((o,j)=>{const d=o.I>0&&j!==i?dot(V[i],V[j]):-9;if(d>b){b=d;from=j}})}
  S.jeu.t++;if(c){S.jeu.c++;if(q===3)S.jeu.p++}
  seed(S,i,n);extra(S,'Tes éternuements',n);if(c)S.cib=null;const go=chauffe(S,c?q===3?.25:.12:.05);return{k:'tir',i,n:n*1e6,q,c,neuf,from,go,f}}
-function coupe(S,id){if(!S||S.done||!S.conv)return null;const j=S.conv.findIndex(c=>c.id===id);if(j<0)return null;S.jeu.v++;const c=S.conv.splice(j,1)[0],r=Math.min(S.cure,K.cv);S.cure-=r;return{k:'coupe',a:c.a,b:c.b,c:r,go:chauffe(S,.25)}}
+function coupe(S,id){if(!S||S.done||!S.conv)return null;const j=S.conv.findIndex(c=>c.id===id);if(j<0)return null;S.jeu.v++;const c=S.conv.splice(j,1)[0],r=Math.min(S.cure,S.cvk);S.cure-=r;return{k:'coupe',a:c.a,b:c.b,c:r,go:chauffe(S,.25)}}
 function direct(S,out){const H=S.W.hubs;if(S.fe>0&&!--S.fe)out.push({k:'calme'});if(S.t%K.te===0)S.nrj=Math.min(K.tn,S.nrj+1);
  if(S.cib&&S.t>=S.cib.d+CIB){out.push({k:'cibf',i:S.cib.i});S.cib=null}
- for(const c of S.conv.slice())if(S.t>=c.d+CONV){S.conv.splice(S.conv.indexOf(c),1);S.jeu.a++;S.cure=Math.min(.999,S.cure+K.cv);out.push({k:'livre',i:c.b,id:c.id})}
+ for(const c of S.conv.slice())if(S.t>=c.d+CONV){S.conv.splice(S.conv.indexOf(c),1);S.jeu.a++;S.cure=Math.min(.999,S.cure+S.cvk);out.push({k:'livre',i:c.b,id:c.id})}
  if(S.cibP.length&&S.cibP[0]<=S.t){S.cibP.shift();const q=S.rj(),l=S.h.map((h,i)=>[h.S/h.N>.3&&!S.bul.some(b=>b.i===i)?H[i].pop*(h.S/h.N):0,i]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,10);if(l.length){const i=l[Math.floor(q*l.length)][1];S.cib={i,d:S.t};out.push({k:'cible',i})}}
  if(S.convP.length&&S.convP[0]<=S.t){S.convP.shift();const q=S.rj(),A=H.map((h,i)=>[S.h[i].down?0:h.dev,i]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,6),B=S.h.map((h,i)=>[h.I,i]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,4);if(A.length&&B.length){const b=B[Math.floor(q*B.length)][1],a=A.find(x=>x[1]!==b);if(a){const c={id:++S.cid,a:a[1],b,d:S.t};S.conv.push(c);out.push({k:'convoi',...c,i:b})}}}}
 function combo(S){S.chain=S.t-S.lastEv<=4?S.chain+1:1;S.lastEv=S.t;S.bestChain=Math.max(S.bestChain,S.chain)}
 // une frappe touche d'autant plus de foyers que la souche a voyagé ; ce qui dépasse dans un pays saturé passe au suivant
 const garde=S=>Math.pow(Math.min(1,S.quota/Math.max(S.infected,1e-9)),K.de);
-const elan=S=>garde(S)*S.fo*Math.pow(K.fm,Math.max(0,Math.min(1,(Math.log10(S.infected*1e6+1)-K.f0)/K.f1)));
+const elan=S=>garde(S)*S.fo*Math.pow(K.fm,Math.max(0,Math.min(1,(lg(S,S.infected)-K.f0)/K.f1)));
 // à partir d'avril, la force d'une frappe se règle sur l'échelle du mois : chaque multiplicateur ajoute sa part de nouveaux infectés
 const poussee=(S,v,M)=>{const m=M*v,s=S.z.s;return S.quota*S.fo*Math.max(.35,1.3-.65*S.i0/S.quota)*(1+K.si*s.inf)*(1+K.sv*(s.air+s.mer+s.sol))*(Math.pow(m,K.ex)-Math.pow(M,K.ex))*(S.lock>0?K.lk:1)};
 const portee=S=>Math.min(K.nm,K.n0+Math.floor(S.touched/K.nk));
@@ -212,20 +225,20 @@ const portee=S=>Math.min(K.nm,K.n0+Math.floor(S.touched/K.nk));
 function strike(S,v,M=S.M,max=1/0){const l=S.h.map((h,i)=>[h.I*(v>=1?1-h.q*.6:1),i]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]||a[1]-b[1]);if(!l.length)return null;
  if(v<1){const h=S.h[l[0][1]],x=h.I*(1-v);h.I-=x;return{i:l[0][1],g:-x,l:[l[0][1]]}}
  const n=portee(S),B=S.fixe?poussee(S,v,M):0,tb=B?l.slice(0,n).reduce((a,x)=>a+Math.sqrt(x[0]),0):1,k=(S.lock>0?K.lk:1)*elan(S)*(S.slow<1?1:Math.pow(M,K.al)),o=[];let reste=0,g=0;
- for(let j=0;j<l.length;j++){const h=S.h[l[j][1]];let w=(j<n?B?B*Math.sqrt(l[j][0])/tb*(1-h.q*.4):l[j][0]*(v-1)*k:0)+reste;if(!j)w=Math.max(S.minG,w);if(j>=n&&w<1e-6)break;const x=Math.min(j?h.S*K.cap:Math.max(h.S*K.cap,Math.min(h.S,S.minG)),w,max-g);reste=w-x;h.S-=x;h.I+=x;g+=x;if(x>0)o.push(l[j][1])}
+ for(let j=0;j<l.length;j++){const h=S.h[l[j][1]];let w=(j<n?B?B*Math.sqrt(l[j][0])/tb*(1-h.q*.4):l[j][0]*(S.vit===1?(v-1)*k:Math.pow(1+(v-1)*k,S.vit)-1):0)+reste;if(!j)w=Math.max(S.minG,w);if(j>=n&&w<1e-6)break;const x=Math.min(j?h.S*K.cap:Math.max(h.S*K.cap,Math.min(h.S,S.minG)),w,max-g);reste=w-x;h.S-=x;h.I+=x;g+=x;if(x>0)o.push(l[j][1])}
  S.infected+=g;S.boom+=g;return{i:l[0][1],g,l:o}}
 // passé un million de malades, les gens se protègent : la contagion seule ralentit, les combos prennent le relais
-const frein=S=>1-K.br*Math.max(0,Math.min(1,(Math.log10(S.infected*1e6+1)-K.b0)/K.b1));
+const frein=S=>1-K.br*Math.max(0,Math.min(1,(lg(S,S.infected)-K.b0)/K.b1));
 function tick(S){
  if(S.done)return[];S.t++;S.days++;S.boom=0;const out=[],{s,climat}=S.z,{beta,mu,rec}=params(s),H=S.W.hubs;let tot=0,lab=0,chutes=0;
- if(S.incub>0)S.incub--;const quiet=S.incub>0,m=quiet?0:mu,hard=(S.slow||1)*Math.pow(.6,S.p)*(S.lock>0?.3:1)*frein(S)*garde(S),before=S.infected,mort0=S.deaths;
+ if(S.incub>0)S.incub--;const quiet=S.incub>0,m=quiet?0:mu,hard=(S.slow||1)*Math.pow(.6,S.p)*(S.lock>0?.3:1)*frein(S)*garde(S)*S.res*S.vit,vi=S.vit,gd=S.k===1?1:8300/S.W.total,before=S.infected,mort0=S.deaths;
  for(const x of S.queue)if(!x.done&&x.d<=S.t){x.done=true;if(x.min&&S.touched<x.min)continue;const r=strike(S,x.v);S.M=Math.max(1,S.M*(S.fixe||x.v>=1?x.v:1));if(r){S.fired.push({n:x.n,v:x.v,bad:x.v<1,g:r.g*1e6,us:x.us||[],rx:x.rx?1:0});out.push({k:'react',i:r.i,n:x.n,v:x.v,g:r.g*1e6,c:S.fired.length,us:x.us||[],l:r.l})}}
  bubble(S,out);direct(S,out);
  S.h.forEach((h,i)=>{if(h.I<=0)return;let cl=H[i].clim;if(S.ev==='froid'&&cl==='c')cl='t';if(S.ev==='canicule'&&cl==='t')cl='c';
-  const c=climat||cl==='t'?1:cl==='c'?.92:.8,dens=.78+.1*Math.log10(Math.max(1,h.N)),ni=Math.min(h.S,h.I*beta*c*dens*hard*(1-h.q)*h.S/h.N),nd=h.I*m;
-  h.S-=ni;h.I+=ni-nd-h.I*rec;h.D+=nd;if(h.I<3e-7)h.I=0;tot+=h.I;S.infected+=ni;S.deaths+=nd;
+  const c=climat||cl==='t'?1:cl==='c'?.92:.8,dens=.78+.1*Math.log10(Math.max(1,h.N*gd)),ni=Math.min(h.S,h.I*beta*c*dens*hard*(1-h.q)*h.S/h.N),nd=h.I*m*vi;
+  h.S-=ni;h.I+=ni-nd-h.I*rec*vi;h.D+=nd;if(h.I<3e-7)h.I=0;tot+=h.I;S.infected+=ni;S.deaths+=nd;
   if(ni>0)out.push({k:'inf',i,n:ni*1e6});
-  const pp=h.I*1e6,was=h.al;if(!quiet)h.al=Math.min(1,h.al+(Math.max(0,Math.log10(pp+1)-2)*.0022+nd/h.N*3+h.I/h.N*.02+Math.min(.006,nd*1e6*2e-6))*(.35+H[i].dev)*S.alertK/(1+s.fur*.16));
+  const pl=lg(S,h.I),was=h.al;if(!quiet)h.al=Math.min(1,h.al+(Math.max(0,pl-2)*.0022+nd/h.N*3+h.I/h.N*.02+Math.min(.006,nd*gd*1e6*2e-6))*(.35+H[i].dev)*S.alertK/(1+s.fur*.16));
   if(was<.15&&h.al>=.15)out.push({k:'alert',i});const q=Math.min(.7,Math.max(0,(h.al-.3)*1));if(h.q<.5&&q>=.5)out.push({k:'quar',i});h.q=q;
   if(!h.down)lab+=H[i].dev*h.al;
   if(!h.down&&h.S/h.N<.4){h.down=true;S.collapsed++;combo(S);out.push({k:'down',i,c:S.chain,first:S.collapsed===1});if(H.every((o,j)=>o.cont!==H[i].cont||S.h[j].down))out.push({k:'cont',c:H[i].cont});chutes++}});
@@ -239,7 +252,7 @@ function tick(S){
  const L=S.moon;if(L){if(!L.on){if(S.days===3)out.push({k:'rocket'});if(S.days===7){L.on=true;L.I=1e-6;L.S-=1e-6;S.infected+=1e-6;S.lune+=5;out.push({k:'moon'})}}
   else if(L.I>0){const ni=Math.min(L.S,L.I*beta*L.S/L.N),nd=L.I*m;L.S-=ni;L.I+=ni-nd-L.I*rec;L.D+=nd;S.infected+=ni;S.deaths+=nd;if(!L.full&&L.S/L.N<.1){L.full=true;S.lune+=10;out.push({k:'moonfull'})}}tot+=L.I}
  // aller trop vite déclenche la panique : à 100 %, le monde se confine
- if(S.lock>0){S.lock--;if(!S.lock)out.push({k:'unlock'})}else{const g=S.infected/Math.max(before+S.boom,1e-6)-1,pk=S.panic;S.panic=Math.max(0,Math.min(1,S.panic-.012+(S.infected>.02?(Math.max(0,Math.min(1,g)-K.p0)*K.p1+Math.max(0,(S.deaths-mort0)/before-K.pd)*K.p2)*S.panK/(1+s.fur*.05):0)));if(pk<.5&&S.panic>=.5)out.push({k:'panic'});if(S.panic>=1){S.panic=.35;S.lock=8;S.locks=(S.locks||0)+1;out.push({k:'lock'})}}
+ if(S.lock>0){S.lock--;if(!S.lock)out.push({k:'unlock'})}else{const g=S.infected/Math.max(before+S.boom,1e-6)-1,pk=S.panic;S.panic=Math.max(0,Math.min(1,S.panic-.012+((S.k===1?S.infected>.02:lg(S,S.infected)>4.3)?(Math.max(0,Math.min(1,g)-K.p0)*K.p1+Math.max(0,(S.deaths-mort0)/before-K.pd)*K.p2)*S.panK/(1+s.fur*.05):0)));if(pk<.5&&S.panic>=.5)out.push({k:'panic'});if(S.panic>=1){S.panic=.35;S.lock=8;S.locks=(S.locks||0)+1;out.push({k:'lock'})}}
  while(S.tier<3&&S.infected>=S.tiers[S.tier])out.push({k:'palier',n:++S.tier});
  if(tot<3e-7||(S.infected>1e-3&&tot<S.infected*K.ext)){S.done=true;S.why='extinct'}else if(S.cure>=1){S.done=true;S.why='cure'}else if(S.infected>=K.wo*S.W.total||S.h.every(h=>h.S/h.N<.03||(!h.on&&h.N<.1))){S.done=true;S.why='world'}else if(S.t>=S.max){S.done=true;S.why='time'}
  return out}
@@ -399,15 +412,15 @@ function carnet(c,st,f){const ob=x=>x&&typeof x==='object'&&!Array.isArray(x)?{.
  const b=bossOf(st);if(b)vu('boss','boss',b.id,f.win?2:1); // 1 = vu, 2 = réussi
  if(!f.win)n.parties++;if(!annee(st)){const v=f.win&&f.warp?13:f.win?st.round+1:st.round,[o,k]=st.pd?[n.astres,st.pd]:[n.eres,st.ere];o[k]=Math.max(nb(o[k]),v)}
  n.st.mois++;if(f.win)n.st.ok++;else if(f.cause in n.pertes)n.pertes[f.cause]++;if(f.warp)n.fins++;n.st.inf+=nb(f.gain);n.st.morts+=nb(f.morts);for(const k in f.jeu||{})n.st[k]+=nb(f.jeu[k]);
- if(f.score>n.best){n.best=f.score;n.nom=st.name;neufs.push('record')}n.mois=Math.max(n.mois,st.round);n.planete=Math.max(n.planete,planetOf(st)+1);
- const g=st.log?.combo;if(g&&(!n.combo||g.g>n.combo.g))n.combo={...g};if(st.jour)n.jour[st.jour]=Math.max(nb(n.jour[st.jour]),f.score);
+ if(st.pd!==4&&f.score>n.best){n.best=f.score;n.nom=st.name;neufs.push('record')}n.mois=Math.max(n.mois,st.round);n.planete=Math.max(n.planete,planetOf(st)+1);
+ const g=st.log?.combo;if(g&&st.pd!==4&&(!n.combo||g.g>n.combo.g))n.combo={...g};if(st.jour)n.jour[st.jour]=Math.max(nb(n.jour[st.jour]),f.score);
  const kit=(id,ok)=>{if(ok&&!n.kits.includes(id)){n.kits.push(id);neufs.push('kit:'+id)}};
  kit('contre',f.win&&st.round>=3);kit('collec',st.round>=9||(f.win&&st.round===8&&!f.warp));kit('gene',st.round>12||(f.win&&f.warp));return{c:n,neufs}}
 // ---- reprise : accepte une sauvegarde v2 ou v3 (texte ou objet), renvoie null si elle est abîmée ou injouable
 function restore(o){try{const st=typeof o==='string'?JSON.parse(o):JSON.parse(JSON.stringify(o)),ok=x=>{if(!x)throw 0},num=(...a)=>a.every(x=>typeof x==='number'&&Number.isFinite(x)),int=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b,arr=(a,f)=>Array.isArray(a)&&a.every(f),isTag=t=>T.includes(t);if(st&&typeof st.name==='string')st.name=propre(st.name);const NOM=/^[\p{L}\p{N} -]{1,24}$/u;
  const card=x=>x&&int(x.u,1,1e9)&&D.MOLS.some(m=>m.id===x.id)&&int(x.lv,1,9)&&D.EDITIONS.some(e=>e.id===x.ed)&&(x.xt===null||isTag(x.xt))&&num(x.g),isRel=id=>D.RELICS.some(r=>r.id===id),isCore=id=>D.CORES.some(r=>r.id===id),SK=s=>s&&Object.keys(s).every(k=>k in VOIX&&num(s[k]));
  ok(st&&(st.v===2||st.v===3)&&typeof st.seed==='string'&&st.seed&&normSeed(st.seed)===st.seed&&['core','lab','shop'].includes(st.phase)&&int(st.round,1,1e5)&&NOM.test(st.name)&&arr(st.names,x=>typeof x==='string'));
- if(st.ere===undefined){st.ere='2020';st.an=2026}if(st.pd===undefined)st.pd=0;if(!Array.isArray(st.hist))st.hist=[];ok(int(st.pd,0,3)&&(st.pd?st.an===2026&&st.ere===D.ASTRES[st.pd].ere:ereDe(st)&&int(st.an,ereDe(st).de,ereDe(st).a))&&arr(st.hist,h=>h&&num(h.m,h.s,h.q,h.d,h.c)));
+ if(st.ere===undefined){st.ere='2020';st.an=2026}if(st.pd===undefined)st.pd=0;if(!Array.isArray(st.hist))st.hist=[];ok(int(st.pd,0,4)&&(st.pd?st.an===2026&&st.ere===D.ASTRES[st.pd].ere:ereDe(st)&&int(st.an,ereDe(st).de,ereDe(st).a))&&arr(st.hist,h=>h&&num(h.m,h.s,h.q,h.d,h.c)));
  if(st.v===2){st.v=3;st.kit='std';st.jour=null;st.nom={p:'',r:st.name,s:''};st.vis=[];st.pack=null;st.log={...st.log,by:{},combo:null};st.bosses=newRun(st.seed,'std',2026).bosses}
  ok(D.KITS.some(k=>k.id===st.kit)&&(st.jour===null||/^\d{4}-\d\d-\d\d$/.test(st.jour))&&st.nom&&NOM.test(st.nom.r)&&[st.nom.p,st.nom.s].every(x=>x===''||D.BONUS.some(b=>b.aff===x))&&arr(st.vis,v=>D.BONUS.some(b=>b.vis===v)));
  ok(num(st.money,st.edits)&&int(st.slots,3,6)&&arr(st.build,card)&&arr(st.bag,card)&&st.bag.length<=MAXBAG&&arr(st.relics,isRel)&&arr(st.coreOffer,isCore)&&(st.phase==='core'?st.coreOffer.length:isCore(st.core)));
@@ -418,5 +431,5 @@ function restore(o){try{const st=typeof o==='string'?JSON.parse(o):JSON.parse(JS
  if(st.phase==='shop'){ok(st.w&&num(st.reroll)&&arr(st.offer,card)&&arr(st.relicOffer,isRel)&&(st.bonus===null||arr(st.bonus,b=>D.BONUS.some(x=>x.id===b)))&&(!st.bonus||isTag(st.tint)));ok(st.pack===null||(['mol','rare'].includes(st.pack.k)&&num(st.pack.cost)&&(st.pack.open===null||arr(st.pack.open,card))))}
  if(st.w){const w=st.w;ok(num(w.cure,w.infected,w.deaths,w.touched,w.collapsed,w.days,w.panic,w.lock)&&int(w.start,0,1e3)&&arr(w.h,h=>h&&num(h.N,h.S,h.I,h.D,h.q,h.al))&&w.h.length===world(st).hubs.length)}else ok(st.w===null);
  return st}catch(e){return null}}
-root.ENGINE={annee,chaleur:S=>chauffe(S,.12),tir,coupe,phase,CIB,CONV,JUSTE,CHARGES:K.tn,epoque,ereAt,ereDe,peuple,popOf,conseil,PRIME:K.dp,PALIERS:K.pa,ENC:K.enc,AVANCE:K.avp,INV:K.iv,avance,defiOf,immuns,avis,encaisser,peutEnc,portee,MAXCO,bossAhead,quotaOf,dnaOn,pop,targets,cureEta,openPack,takePack,skipPack,sellRelic,why,dailySeed,dayKey,carnet,restore,rename,egg,forecast,worth,peek,arrange,QUOTAS,world,ease,monthOf,planetOf,takeBonus,setName,vec,newSeed,normSeed,newRun,chooseCore,strain,launch,tick,action,finish,buy,buyRelic,buySlot,slotCost,reroll,sellMol,move,swapDna,mutDna,next,quota,bossOf,eventOf,codons,tagsOf,mol,core,cost,sell,MAXBAG};
+root.ENGINE={annee,sauvage,echelle,popN,chaleur:S=>chauffe(S,.12),tir,coupe,phase,CIB,CONV,JUSTE,CHARGES:K.tn,epoque,ereAt,ereDe,peuple,popOf,conseil,PRIME:K.dp,PALIERS:K.pa,ENC:K.enc,AVANCE:K.avp,INV:K.iv,avance,defiOf,immuns,avis,encaisser,peutEnc,portee,MAXCO,bossAhead,quotaOf,dnaOn,pop,targets,cureEta,openPack,takePack,skipPack,sellRelic,why,dailySeed,dayKey,carnet,restore,rename,egg,forecast,worth,peek,arrange,QUOTAS,world,ease,monthOf,planetOf,takeBonus,setName,vec,newSeed,normSeed,newRun,chooseCore,strain,launch,tick,action,finish,buy,buyRelic,buySlot,slotCost,reroll,sellMol,move,swapDna,mutDna,next,quota,bossOf,eventOf,codons,tagsOf,mol,core,cost,sell,MAXBAG};
 })(typeof window!=='undefined'?window:globalThis);

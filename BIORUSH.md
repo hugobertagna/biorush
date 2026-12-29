@@ -459,12 +459,22 @@ Au début d’une partie, le jeu tire une année au sort. Tu peux la garder, rel
 | 1960 à 1989 | Moyen | 55 % | × 1,8 |
 | 1990 à 2019 | Difficile | 69 % | × 1,5 |
 | 2020 à 2029 | Très difficile | 80 % | × 1,34 |
+| 2400 à 2499 | Presque impossible | 95 % | × 1,2 |
 
 - La population suit l’année. À partir d’avril, les objectifs suivent la population.
 - Avant 1960, ton virus voyage en bateau plutôt qu’en avion, et les brèves parlent de télégraphe et de tramways.
 - L’année est écrite dans la seed, par exemple `ABCD-EFGH/1911`. Changer d’année ne change ni les cartes ni les combos.
 - Chaque époque garde ton meilleur mois, puis affiche « Terre finie » quand tu la réussis.
 - EGGMOON se joue toujours en 1969. La partie du jour a la même année pour tout le monde.
+
+### La Terre du futur
+
+De 2400 à 2499, l’humanité a dépassé le stade 2 de l’échelle de Kardashev : une sphère de Dyson entoure le Soleil et un anneau habité entoure la Terre. Les capitales sont devenues Néo-Paris ou Néo-Tokyo, avec des tours géantes et des voitures volantes qui disparaissent à mesure que le monde tombe malade.
+
+- Des IA cherchent le remède : c’est le laboratoire le plus rapide de toutes les époques.
+- Les convois sont des drones. Chacun avance le remède de 2 % s’il arrive, et le fait reculer de 2 % si tu l’arrêtes.
+- Un bon joueur simulé la termine dans environ 3 % des parties.
+- Elle ne sort jamais au hasard : il faut la choisir. Sa seed s’écrit par exemple `ABCD-EFGH/2432`.
 
 ### Commencer sur une autre planète
 
@@ -475,6 +485,18 @@ Sur l’écran de départ, « Une autre planète » propose trois mondes invent�
 | 1 | 16,6 milliards | Moyen | 88 % |
 | 2 | 33,2 milliards | Difficile | 68 % |
 | 3 | 66,4 milliards | Très difficile | 60 % |
+
+La quatrième planète est tirée au hasard, type et population compris. Sa seed finit par `/P4`.
+
+| Type | Habitants | Particularité | Difficulté | Bon joueur |
+| --- | --- | --- | --- | --- |
+| Monde sauvage | 30 millions à 5 milliards | Presque aucun chercheur | Facile | 100 % |
+| Planète géante | 100 à 6 300 milliards | Une foule immense à contaminer | Moyen | 71 % |
+| Micro-planète | 130 000 à 4 millions | Peu d’habitants, très résistants, deux familles sans combo | Difficile | 63 % |
+| Planète-ruche | 2 × 10¹³ à 10¹⁵ | La panique monte 2 fois plus vite | Difficile | 58 % |
+| Planète savante | 300 millions à 40 milliards | Chercheurs super avancés partout | Très difficile | 21 % |
+
+Les objectifs suivent l’ordre de grandeur de la population. Ces planètes ont leur propre record, sans toucher à celui de la Terre.
 
 - Une famille de cartes ne forme aucun combo sur chacune. Elle est indiquée avant le départ.
 - Les trois premiers objectifs sont ceux de la Terre. À partir d’avril, ils suivent la population.
