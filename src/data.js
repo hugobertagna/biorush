@@ -95,6 +95,15 @@ const RELICS=[
 ];
 // capitale, pays, lat, lon, population de la région (M), continent, climat, développement, île, capitale ?
 const POP=8.3e9; // population mondiale, estimation fin 2026
+// époques, de la plus facile à la plus dure. lab : vitesse du remède ; f : force des combos quand les soins manquent ; mer : pas encore d'avions de ligne
+const ERES=[
+ {id:'1900',de:1900,a:1929,niv:'Très facile',lab:.35,f:1.9,mer:1,txt:'Presque aucun laboratoire'},
+ {id:'1930',de:1930,a:1959,niv:'Facile',lab:.5,f:1.48,mer:1,txt:'Quelques laboratoires, soins limités'},
+ {id:'1960',de:1960,a:1989,niv:'Moyen',lab:.65,f:1.3,txt:'Vraie recherche, médecine moderne'},
+ {id:'1990',de:1990,a:2019,niv:'Difficile',lab:.8,f:1.12,txt:'Laboratoires connectés'},
+ {id:'2020',de:2020,a:2029,niv:'Très difficile',lab:1,f:1,txt:'Remède très rapide, soins partout'}];
+// population mondiale en milliards, arrondie, reliée par des droites
+const PEUPLE=[[1900,1.65],[1930,2.07],[1950,2.5],[1960,3.02],[1970,3.69],[1980,4.44],[1990,5.32],[2000,6.15],[2010,6.99],[2020,7.89],[2026,8.3],[2030,8.57]];
 const HUBS=[['Washington',"États-Unis",38.9,-77,200,'AmN','t',.95,0,1],
  ['Los Angeles',"États-Unis",36,-115,145,'AmN','t',.95,0,0],
  ['Ottawa',"Canada",47,-78,30,'AmN','f',.9,0,1],
@@ -210,9 +219,9 @@ const EVENTS=[
 ];
 const BOSSES=[
  {id:'quar',name:'Quarantaine totale',txt:'L’alerte grimpe partout d’un coup'},
- {id:'ciel',name:'Ciel fermé',txt:'Aucune route aérienne'},{id:'ports',name:'Blocus maritime',txt:'Aucune route maritime'},
+ {id:'ciel',name:'Ciel fermé',txt:'Aucune route aérienne',old:'Dirigeables au sol'},{id:'ports',name:'Blocus maritime',txt:'Aucune route maritime'},
  {id:'vaccin',name:'Vaccin ciblé',txt:'Ta famille la plus présente ne compte plus'},{id:'mur',name:'Frontières closes',txt:'Aucune route terrestre'},
- {id:'genome',name:'Ciseaux génétiques',txt:'Les codes ADN sont inactifs'},{id:'court',name:'Réponse éclair',txt:'Les chercheurs vont 2 fois plus vite'},
+ {id:'genome',name:'Ciseaux génétiques',txt:'Les codes ADN sont inactifs',old:'Rayons X'},{id:'court',name:'Réponse éclair',txt:'Les chercheurs vont 2 fois plus vite'},
  {id:'silence',name:'Réactif inerte',txt:'Les combos sont divisés par 2'},
  {id:'gel',name:'Paillasse gelée',txt:'Ta carte la plus à gauche ne compte pas'},{id:'radio',name:'Surveillance totale',txt:'Aucune action ce mois-ci'}
 ];
@@ -224,5 +233,5 @@ const KITS=[
  {id:'gene',name:'Généticien',txt:'ADN dès janvier et 3 modifications en plus, mais 4 pièces de moins',cond:'Termine la Terre'}
 ];
 const NOMS=['Morvex','Kelvara','Zorbax','Osmira','Valkyn','Nérovir','Talvine','Lumbrax','Thorvine','Virelle','Kordova','Selmyra','Brumavir','Ravinia','Oxalie','Nosmir'];
-root.DATA={TAGS,STATS,CORES,MOLS,EDITIONS,REACT,RELICS,HUBS,POP,TRAITS,MONTHS,BONUS,EVENTS,BOSSES,KITS,NOMS};
+root.DATA={TAGS,STATS,CORES,MOLS,EDITIONS,REACT,RELICS,HUBS,POP,ERES,PEUPLE,TRAITS,MONTHS,BONUS,EVENTS,BOSSES,KITS,NOMS};
 })(typeof window!=='undefined'?window:globalThis);

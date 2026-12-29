@@ -33,7 +33,7 @@ Le plaisir vient de trois moments :
 - **La propagation.** Le compteur passe de 1 à quelques dizaines, puis aux millions et aux milliards, pendant que les pays s’allument un par un.
 - **Le choix.** Chaque mois, tu prends une mutation parmi plusieurs. Ta souche change, et son nom aussi.
 
-Le grand nombre en haut de l’écran n’est pas un score abstrait : c’est le nombre de personnes infectées depuis le départ. La Terre compte 8,3 milliards d’habitants.
+Le grand nombre en haut de l’écran n’est pas un score abstrait : c’est le nombre de personnes infectées depuis le départ. La population de la Terre dépend de l’année choisie : environ 1,65 milliard en 1900 et 8,3 milliards en 2026.
 
 Le jeu est une fiction. Les molécules, leurs effets et les réactions sont inventés.
 
@@ -430,8 +430,26 @@ Une seed est un code qui fixe tout le hasard d’une partie : noyaux proposés,
 
 - Sans seed, le jeu en invente une nouvelle : retomber sur la même partie est presque impossible.
 - Avec une seed, tu retrouves exactement la même partie.
-- Tu peux copier la tienne et l’envoyer à quelqu’un pour comparer vos résultats. Le kit de départ est écrit à la fin.
+- Tu peux copier la tienne et l’envoyer à quelqu’un pour comparer vos résultats. L’année et le kit de départ sont écrits à la fin.
 - La **partie du jour** utilise une seed fixée par la date : tout le monde joue la même, avec le Labo standard.
+
+### L’année de départ
+
+Au début d’une partie, le jeu tire une année au sort. Tu peux la garder, relancer le tirage ou choisir une époque. Elles vont de la plus facile à la plus difficile.
+
+| Époque | Difficulté | Laboratoires | Combos |
+| --- | --- | --- | --- |
+| 1900 à 1929 | Très facile | remède à 35 % de sa vitesse | × 1,9 |
+| 1930 à 1959 | Facile | 50 % | × 1,48 |
+| 1960 à 1989 | Moyen | 65 % | × 1,3 |
+| 1990 à 2019 | Difficile | 80 % | × 1,12 |
+| 2020 à 2029 | Très difficile | 100 % | × 1 |
+
+- La population suit l’année. À partir d’avril, les objectifs suivent la population.
+- Avant 1960, ton virus voyage en bateau plutôt qu’en avion, et les brèves parlent de télégraphe et de tramways.
+- L’année est écrite dans la seed, par exemple `ABCD-EFGH/1911`. Changer d’année ne change ni les cartes ni les combos.
+- Chaque époque garde ton meilleur mois, puis affiche « Terre finie » quand tu la réussis.
+- EGGMOON se joue toujours en 1969. La partie du jour a la même année pour tout le monde.
 
 ### Kits et collection
 

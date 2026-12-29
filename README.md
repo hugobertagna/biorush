@@ -8,6 +8,7 @@ Pars d’un seul malade et contamine la planète, mois après mois. Biorush mél
 
 ## Le jeu
 
+- Tire ou choisis une année, de 1900 (très facile) aux années 2020 (très difficile) : plus elle est récente, plus les labos vont vite.
 - Choisis un microbe, donne-lui un nom et pars de n’importe quel pays.
 - Pose des cartes dont les familles vont ensemble : les combos multiplient les infections.
 - Atteins l’objectif du mois avant que les chercheurs trouvent le remède.

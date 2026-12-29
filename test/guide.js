@@ -1,9 +1,9 @@
-// Joueurs automatiques. node test/guide.js [parties] [début] [dernier mois] [normal|encaisse|debutant] [kit]
+// Joueurs automatiques. node test/guide.js [parties] [début] [dernier mois] [normal|encaisse|debutant] [kit] [époque : 1900, 1930, 1960, 1990 ou 2020]
 // normal : suit les prévisions, joue ses 2 actions, éclate 3 bulles sur 4, sans toucher à l'ADN.
 // encaisse : comme normal, mais arrête le mois dès que c'est possible.
 // debutant : départ au hasard, une action par mois, une bulle sur deux, choisit parmi les 2 meilleures offres une fois sur deux, au hasard sinon.
 const {Worker,isMainThread,parentPort,workerData}=require('worker_threads'),os=require('os');require('../src/data.js');require('../src/engine.js');const E=ENGINE,cl=structuredClone;
-function game(g,last,mode,kit){const deb=mode==='debutant',st=E.newRun((deb?'D':'G')+String(g).padStart(7,'0'),kit),M=[];let x=g*7919+13;const rnd=()=>(x=(x*1103515245+12345)&0x7fffffff)/0x7fffffff;
+function game(g,last,mode,kit,ere=2026){const deb=mode==='debutant',st=E.newRun((deb?'D':'G')+String(g).padStart(7,'0'),kit,ere),M=[];let x=g*7919+13;const rnd=()=>(x=(x*1103515245+12345)&0x7fffffff)/0x7fffffff;
  // choix d'une offre : le meilleur pour le joueur normal
  const choose=(l,base)=>{l.sort((a,b)=>b.w-a.w);if(!l.length)return null;if(!deb)return l[0].w>base?l[0]:null;return rnd()<.5?l[Math.floor(rnd()*Math.min(2,l.length))]:l[Math.floor(rnd()*l.length)]};
  E.chooseCore(st,st.coreOffer[g%3],'x');
@@ -21,12 +21,12 @@ function game(g,last,mode,kit){const deb=mode==='debutant',st=E.newRun((deb?'D':
    // il garde 20 pièces pour les intérêts et dépense le reste
    for(let k=0;k<7;k++){const b=buy();if(b)Object.assign(st,b.d);else if(st.slots<6&&E.buySlot(st));else if(!deb&&st.money>=20+st.reroll&&E.reroll(st));else break}}
   E.next(st)}}
-if(!isMainThread){const{n,b,last,mode,kit}=workerData;for(const g of n)parentPort.postMessage(game(g+b,last,mode,kit))}
-else if(require.main===module){const n=+process.argv[2]||20,b=+process.argv[3]||0,last=+process.argv[4]||13,mode=process.argv[5]||'normal',kit=process.argv[6],k=Math.min(n,Math.max(1,os.cpus().length-2),10),G=[];let left=k;
- for(let w=0;w<k;w++)new Worker(__filename,{workerData:{n:Array.from({length:n},(_,i)=>i).filter(i=>i%k===w),b,last,mode,kit}}).on('message',m=>G.push(m)).on('error',e=>{throw e}).on('exit',()=>{if(!--left)show(G,mode)});
+if(!isMainThread){const{n,b,last,mode,kit,ere}=workerData;for(const g of n)parentPort.postMessage(game(g+b,last,mode,kit,ere))}
+else if(require.main===module){const n=+process.argv[2]||20,b=+process.argv[3]||0,last=+process.argv[4]||13,mode=process.argv[5]||'normal',kit=process.argv[6],ere=process.argv[7]||2026,k=Math.min(n,Math.max(1,os.cpus().length-2),10),G=[];let left=k;
+ for(let w=0;w<k;w++)new Worker(__filename,{workerData:{n:Array.from({length:n},(_,i)=>i).filter(i=>i%k===w),b,last,mode,kit,ere}}).on('message',m=>G.push(m)).on('error',e=>{throw e}).on('exit',()=>{if(!--left)show(G,mode)});
  const p=(a,q)=>{a=a.slice().sort((x,y)=>x-y);return a[Math.floor(a.length*q)]};
  function show(G,mode){const end={},E=G.map(g=>g[g.length-1]);E.forEach(x=>{const k=x.m>12?'Terre finie':'mois '+x.m+' '+x.why;end[k]=(end[k]||0)+1});const w=E.filter(x=>x.m>12).length;
-  console.log(mode,'| Terre finie',w+'/'+G.length,(100*w/G.length).toFixed(0)+' %','| fin médiane : mois',p(E.map(x=>x.m),.5),'|',Object.keys(end).sort((a,b)=>parseInt(a.slice(5))-parseInt(b.slice(5))).map(k=>k+' '+end[k]).join(', '));
+  console.log(ere,mode,'| Terre finie',w+'/'+G.length,(100*w/G.length).toFixed(0)+' %','| fin médiane : mois',p(E.map(x=>x.m),.5),'|',Object.keys(end).sort((a,b)=>parseInt(a.slice(5))-parseInt(b.slice(5))).map(k=>k+' '+end[k]).join(', '));
   for(let m=1;m<=Math.min(last,24);m++){const a=G.flat().filter(x=>x.m===m);if(!a.length)continue;const q=(k,z=.5)=>p(a.map(x=>x[k]),z);console.log(String(m).padStart(2),'n',a.length,'score/obj',[.1,.5,.9].map(z=>q('r',z).toFixed(1)).join(' '),'med',q('s').toExponential(1),'depart/obj',q('i').toFixed(2),'combos',Math.round(q('k')*100)+'%','paliers',(a.reduce((s,x)=>s+x.t,0)/a.length).toFixed(1),'pieces',q('p'),'remede',q('c').toFixed(2),'pays',q('h'),'choix>=15%',Math.round(100*a.filter(x=>x.x>=.15).length/Math.max(1,a.filter(x=>x.x!==undefined).length))+'%','justesse',a.filter(x=>x.a===1&&x.win).length+'/'+a.filter(x=>x.a===1).length,'bonne voie',Math.round(100*a.filter(x=>x.a===0).length/a.length)+'%','defi',a.filter(x=>x.df===1).length+'/'+a.filter(x=>x.df>=0).length,'insuf',a.filter(x=>x.a===2&&x.win).length+'/'+a.filter(x=>x.a===2).length)}
   const L=E.filter(x=>x.why);console.log('causes : objectif',L.filter(x=>x.why==='time').length,'remede',L.filter(x=>x.why==='cure').length,'extinction',L.filter(x=>x.why==='extinct').length,'| parties avec un confinement',E.filter(x=>x.sv).length+'/'+E.length);
   const J=G.filter(g=>g.some(x=>x.m===7)),t=l=>l.filter(g=>g[g.length-1].m>12).length+'/'+l.length,o=g=>g.find(x=>x.m===7).o;console.log('Terres finies avant décembre',G.filter(g=>g.some(x=>x.e&&x.m<12)).length,'| en juillet, avec Inversine',t(J.filter(o)),'sans',t(J.filter(g=>!o(g))))}}
