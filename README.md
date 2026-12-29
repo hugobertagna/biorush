@@ -50,4 +50,4 @@ Toutes les règles sont décrites dans [BIORUSH.md](BIORUSH.md). Pour changer le
 
 Les microbes, les cartes et leurs effets sont une fiction de jeu.
 
-Sons créés avec [ElevenLabs](https://elevenlabs.io). Style revu avec la méthode [unslop](https://github.com/heydamir/unslop) de Damir Sokolovsky (@heydamir), CC BY 4.0.
+Sons créés avec [ElevenLabs](https://elevenlabs.io). Style revu avec la méthode [unslop](https://github.com/heydamir/unslop) de Damir Sokolovsky (@heydamir), CC BY 4.0, puis avec les règles d’échelle et de mouvement d’[ai-design-skills](https://github.com/elayadesign/ai-design-skills) (elayadesign, MIT).

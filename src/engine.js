@@ -332,7 +332,7 @@ function why(st,q){
  const c=structuredClone(st);if(st.phase==='shop'&&!st.warp)c.round++;const U=t=>({k:'up',t}),X=t=>({k:'dn',t}),I=t=>({k:'info',t}),z0=strain(c),rx=z=>z.steps.filter(x=>x.rx),mv=z0.s.air+z0.s.mer+z0.s.sol;
  // ce qui change dans les réactions, du plus important au moins important
  const diff=z=>{const a=rx(z0).map(x=>x.n),nw=rx(z).filter(x=>!a.includes(x.n)),bad=nw.filter(x=>x.bad),ok=nw.filter(x=>!x.bad).sort((x,y)=>y.v-x.v);
-  if(bad.length&&(!ok.length||z.mult<z0.mult))return X('Conflit : '+bad[0].n);if(ok.length>1){const t=`Combo : ${ok[0].n} et ${ok.length-1} autre${ok.length>2?'s':''}`;return U(t.length>34?ok.length+' nouveaux combos':t)}if(ok.length){const t='Nouveau combo : '+ok[0].n;return U(t.length>34?'Combo : '+ok[0].n:t)}return null};
+  if(bad.length&&(!ok.length||z.mult<z0.mult))return X('Conflit : '+bad[0].n);if(ok.length>1){const t=`Combo : ${ok[0].n} et ${ok.length-1} autre${ok.length>2?'s':''}`;return U(t.length>34?ok.length+' nouveaux combos':t)}if(ok.length){return U('Combo : '+ok[0].n)}return null};
  const stat=(k,v)=>{const n=VOIX[k];if(n==='Voyage'&&v>0&&mv<9)return U(`+${v} Voyage, il t’en manque`);if(k==='fur'&&v>0&&z0.s.fur<3)return U(`+${v} Discrétion, il t’en faut`);if(k==='let'&&v<0&&z0.s.let>2)return U('Tes malades vivent plus longtemps');return I(`${v>0?'+':'−'}${Math.abs(v)} ${n}`)};
  if('mol'in q){const it=[...(st.offer||[]),...(st.pack?.open||[]),...st.bag].find(x=>x.u===q.mol);if(!it)return null;const m=mol(it.id),sp=m.sp||[],[z,a,b]=sp;
   const tw=st.build.concat(st.bag).find(x=>x.id===it.id&&x.u!==it.u&&x.lv<4);if(tw)return U(`Fusion, niveau ${tw.lv+1}`);

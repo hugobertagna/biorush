@@ -439,11 +439,11 @@ Au début d’une partie, le jeu tire une année au sort. Tu peux la garder, rel
 
 | Époque | Difficulté | Laboratoires | Combos |
 | --- | --- | --- | --- |
-| 1900 à 1929 | Très facile | remède à 35 % de sa vitesse | × 1,9 |
-| 1930 à 1959 | Facile | 50 % | × 1,48 |
-| 1960 à 1989 | Moyen | 65 % | × 1,3 |
-| 1990 à 2019 | Difficile | 80 % | × 1,12 |
-| 2020 à 2029 | Très difficile | 100 % | × 1 |
+| 1900 à 1929 | Très facile | remède à 35 % de sa vitesse | × 2,4 |
+| 1930 à 1959 | Facile | 45 % | × 2,05 |
+| 1960 à 1989 | Moyen | 55 % | × 1,8 |
+| 1990 à 2019 | Difficile | 67 % | × 1,62 |
+| 2020 à 2029 | Très difficile | 78 % | × 1,44 |
 
 - La population suit l’année. À partir d’avril, les objectifs suivent la population.
 - Avant 1960, ton virus voyage en bateau plutôt qu’en avion, et les brèves parlent de télégraphe et de tramways.
