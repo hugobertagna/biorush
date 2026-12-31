@@ -270,3 +270,5 @@ button{min-height:44px}.go{min-height:52px;font-size:20px}
 .zone.grille .ef .sts,.zone.grille .rar,.zone.grille .ed{display:none}
 .zone.grille .fams{position:absolute;left:2px;bottom:3px;height:auto;translate:0 0;scale:.72;transform-origin:0 100%}
 }
+/* une seule consigne à la fois sur le globe : la cible passe avant la bulle */
+#ui:has(#cbl .cib span) .bu:not(.cib)>span{visibility:hidden}
