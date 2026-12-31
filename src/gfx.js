@@ -12,43 +12,40 @@ float b=sin(t*1.5)*.02*cell;q*=vec3(1.+b,1.-b*.7,1.+b);q+=L*cell*.009*sin(t*1.9+
 if(ed.x==3.)q.x+=ed.y*.09*sign(sin(q.y*9.+floor(t*17.)*2.));
 O=q;N=R*L;P=N*E+R*q*K+T;ao=n.w;
 co=M<4?C[M]*C[M]:M==4?mix(C[1]*C[1],C[0]*C[0],.12):M==5?mix(C[2]*C[2],vec3(1.,.95,.8),.2):M==6?C[1]*C[1]*.10+.006:mix(C[1]*C[1],C[2]*C[2],.45);
-co=max(vec3(0.),mix(vec3(dot(co,vec3(.3,.55,.15))),co,1.32));
+co=max(vec3(0.),mix(vec3(dot(co,vec3(.3,.55,.15))),co,1.22));
 m=vec4(M==4,M==5,M==7,M==6);float z=cam-P.z;gl_Position=vec4(P.x*V.x+V.z*z,P.y*V.y+V.w*z,(-P.z*.2)*z/cam,z);}`;
 const FS=`#version 300 es
 precision highp float;in vec3 N,P,O,co;in vec4 m;in float ao;uniform mat3 R;uniform vec3 C[4];uniform float E,cam,t,cell,pas;uniform vec2 ed;out vec4 o;
-float h3(vec3 p){p=fract(p*.3183099+vec3(.71,.113,.419));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-// bruit et sa pente
-vec4 nd(vec3 x){vec3 i=floor(x),w=fract(x),u=w*w*(3.-2.*w),d=6.*w*(1.-w);float a=h3(i),b=h3(i+vec3(1,0,0)),c=h3(i+vec3(0,1,0)),e=h3(i+vec3(1,1,0)),f=h3(i+vec3(0,0,1)),g=h3(i+vec3(1,0,1)),h=h3(i+vec3(0,1,1)),j=h3(i+vec3(1,1,1));
-float k1=b-a,k2=c-a,k3=f-a,k4=a-b-c+e,k5=a-c-f+h,k6=a-b-f+g,k7=-a+b+c-e+f-g-h+j;
-return vec4(a+k1*u.x+k2*u.y+k3*u.z+k4*u.x*u.y+k5*u.y*u.z+k6*u.z*u.x+k7*u.x*u.y*u.z,d*vec3(k1+k4*u.y+k6*u.z+k7*u.y*u.z,k2+k5*u.z+k4*u.x+k7*u.z*u.x,k3+k6*u.x+k5*u.y+k7*u.x*u.y));}
-float bx(vec2 p,vec2 c,vec2 s,float e){vec2 d=abs(p-c)-s;return smoothstep(e,-e,max(d.x,d.y));}
-// studio imaginaire : grande fenêtre en haut à gauche, bandeau à droite, sol clair
-vec3 env(vec3 r){vec2 q=r.xy/(1.+max(r.z,-.6));return vec3(1.,.98,.94)*1.5*bx(q,vec2(-.42,.5),vec2(.15,.18),.09)+vec3(.8,.92,1.)*.55*bx(q,vec2(.72,.12),vec2(.05,.42),.06)+vec3(.30,.33,.36)*smoothstep(-.2,.9,r.y)+vec3(.20,.15,.13)*smoothstep(-.2,-.9,r.y);}
-void main(){if(E>0.){o=vec4(.81,.12,.19,1.);return;}
+float bx(vec2 p,vec2 c,vec2 s,float e){vec2 d=abs(p-c)-s+.05;return smoothstep(e,-e,length(max(d,0.))+min(max(d.x,d.y),0.)-.05);}
+// studio imaginaire : grande boîte à lumière en haut à gauche, long tube à droite, ciel clair, sol bleu
+vec3 env(vec3 r){vec2 q=r.xy/(1.+max(r.z,-.6));q=vec2(q.x*.97+q.y*.24,q.y*.97-q.x*.24);return vec3(1.)*2.1*bx(q,vec2(-.30,.50),vec2(.17,.11),.035)*(.55+.9*smoothstep(.3,.65,q.y))+vec3(.72,.86,1.)*1.1*bx(q,vec2(.70,-.08),vec2(.055,.40),.03)+vec3(.42,.52,.80)*smoothstep(-.1,1.,r.y)+vec3(.10,.14,.42)*smoothstep(.1,-.9,r.y);}
+void main(){if(E>0.){o=vec4(1.,.29,.55,1.);return;}
 vec3 n=normalize(N),e=normalize(vec3(0.,0.,cam)-P),c=co;bool bk=!gl_FrontFacing;if(bk)n=-n;
 float me=step(.5,m.x),lu=smoothstep(.4,.6,m.y),mt=smoothstep(.4,.6,m.z);if(ed.x==4.){mt=1.-lu;c=mix(vec3(.95,.52,.07),vec3(1.,.72,.22),dot(co,vec3(.33)));}
-vec4 a=nd(O*5.5),b=nd(O*17.);float g=(a.x-.5)*.7+(b.x-.5)*.3,k=mix(.55,1.,cell);
-if(ed.x==1.){vec3 f=normalize(floor(n*2.6+.5)+.001);n=normalize(mix(n,f,.65));}else n=normalize(n-R*(a.yzw*.055+b.yzw*.022)*k*(1.-lu)*(1.-.7*me));
-float nv=clamp(dot(n,e),0.,1.),fr=pow(1.-nv,2.5),A=mix(ao*ao,1.,me);c*=1.+g*.2*k;vec3 sat=c*c/(dot(c,vec3(.33))+.05);
-vec3 l=normalize(vec3(-.5,.72,.62));float d=dot(n,l),w=clamp((d+.45)/1.45,0.,1.);
-// matière : cœur sombre et saturé, bord clair, lumière qui traverse
-float w2=w*w*(3.-2.*w);vec3 q=c*(.17+1.22*w2)*mix(vec3(1.),mix(sat*1.25+.06,vec3(1.),.35),1.-w);
-q=mix(q,q*mix(vec3(.62),sat+.25,.4),nv*nv*cell*.75);
-q+=sat*.42*pow(clamp(dot(e,-normalize(l+n*.35))*.5+.62,0.,1.),3.)*(1.-nv);
-q*=mix(mix(sat*.35,vec3(.10),.5),vec3(1.),A);
-q+=(sat*.75+c*.55+.05)*fr*(.30+.70*A)*mix(.6,1.2,cell);
-q+=(1.-c*.6)*vec3(.42,.72,1.)*.62*pow(clamp(dot(n,normalize(vec3(.75,-.55,.05))),0.,1.),2.)*fr*2.*A;
-vec3 r=reflect(-e,n),s=env(r);float F=.045+.75*pow(1.-nv,5.);
-q=mix(q,c*(s*2.1+.16+.75*w*w)+fr*c,mt*.92);q+=s*mix(F*3.2,.12,mt)*mix(.35,1.,A)*(1.-lu*.7);
-float hl=max(dot(n,normalize(l+e)),0.);q+=(vec3(1.,.98,.95)*.62*smoothstep(.35,.75,pow(hl,150.))+(c*.5+.12)*.34*pow(hl,14.))*A*(1.-lu);
-float pu=.5+.5*sin(t*2.2);q=mix(q,c*(.92+.28*pu*cell)+.42*c*nv+vec3(.22,.15,.05)*nv*nv,lu);
+if(ed.x==1.){vec3 f=normalize(floor(n*2.6+.5)+.001);n=normalize(mix(n,f,.65));}
+float nv=clamp(dot(n,e),0.,1.),fr=pow(1.-nv,3.),A=mix(ao,1.,me);vec3 sat=c*c/(dot(c,vec3(.33))+.05);
+vec3 l=normalize(vec3(-.46,.74,.60));float w=clamp((dot(n,l)+.55)/1.55,0.,1.);w=w*w*(3.-2.*w);
+// l'ombre garde sa couleur et glisse vers le bleu, jamais vers le gris
+vec3 q=mix(sat*vec3(.34,.30,.44)+c*vec3(.03,.05,.16),c*1.16,w);
+q=mix(q*vec3(.34,.34,.52),q,smoothstep(0.,1.,A*1.12));
+// la lumière traverse les bords, comme dans un bonbon gélifié
+q+=(sat*.55+c*.45)*(pow(1.-nv,2.)*.62)*(.35+.65*A);
+q+=vec3(.36,.56,1.)*.55*pow(clamp(dot(n,normalize(vec3(.78,-.50,.02))),0.,1.),2.)*pow(1.-nv,1.6)*A;
+vec3 r=reflect(-e,n),s=env(r);float F=.05+.80*pow(1.-nv,5.);
+q=mix(q,c*(s*1.7+.16+.70*w*w)+fr*c,mt*.92);q+=s*mix(F+.16,.10,mt)*mix(.25,1.,A)*(1.-lu*.6);
+q+=vec3(1.)*.55*smoothstep(.45,.62,pow(max(dot(n,normalize(l+e)),0.),190.))*A*(1.-lu);
+float pu=.5+.5*sin(t*2.2);q=mix(q,c*(1.02+.22*pu*cell)+.45*c*nv+vec3(.24,.20,.10)*nv*nv,lu);
 float al=1.;
-if(me>.5){if(pas<.5){q=c*mix(.26,.75,fr)*(.6+.6*w)+sat*.14;}else{al=clamp(.17+.75*fr+.10*g+dot(s,vec3(.33))*.30,0.,.96);q=c*(.30+.55*w)+(c*1.1+.18)*fr*1.15+s*(.22+F*2.);}}
-q*=mix(.62,1.,smoothstep(-1.5,.7,P.z));
+if(me>.5){
+ // paroi du fond : lumineuse au centre, dense sur les bords, avec la tache claire que le verre concentre en bas à droite
+ if(pas<.5){float z=nv*nv;q=mix(sat*vec3(.20,.18,.30)*(1.+1.4*dot(c,vec3(.3,.6,.1))),c*.62+sat*.30,z)+(c*.7+.06)*.85*pow(max(dot(n,normalize(vec3(-.42,.52,.70))),0.),7.);}
+ // paroi avant : presque invisible de face, liseré net et reflets de fenêtre
+ else{float k=pow(1.-nv,2.4),li=smoothstep(.62,.93,1.-nv);al=clamp(.05+.62*k+.34*li+dot(s,vec3(.33))*.40,0.,.97);q=c*(.55+.55*w)+(c*.9+.25)*li*.75+s*(.42+F);}}
+q*=mix(vec3(.62,.64,.78),vec3(1.),smoothstep(-1.4,.5,P.z));
 if(ed.x==1.){q=mix(q,vec3(dot(q,vec3(.33)))*vec3(.75,1.08,1.2)+.05,.42)+.16*fr*vec3(.6,1.,1.)+.10*(.5+.5*cos(6.28*(nv*1.6+vec3(0.,.33,.67))))*fr*2.;}
 else if(ed.x==2.){float z=.5+.5*sin(t*3.14);vec2 u=fract(gl_FragCoord.xy/7.)-.5;q=q*vec3(.8,1.02,.72)+vec3(.30,.95,.06)*(fr*(.55+.55*z)+.13*smoothstep(.30,.18,length(u))*(.4+z));}
 else if(ed.x==3.){q=q*.9+fr*1.1*mix(vec3(1.,.06,.12),vec3(.02,.85,1.),smoothstep(-.25,.25,n.x))+.05;}
-q=q/(1.+.16*max(q.r,max(q.g,q.b)));o=vec4(sqrt(clamp(q,0.,1.)),al);}`;
+q=q/(1.+.13*max(q.r,max(q.g,q.b)));o=vec4(sqrt(clamp(q,0.,1.)),al);}`;
 function prog(g,v,f){const p=g.createProgram();for(const[t,s]of[[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]]){const h=g.createShader(t);g.shaderSource(h,s);g.compileShader(h);if(!g.getShaderParameter(h,g.COMPILE_STATUS)&&!g.isContextLost())throw Error(g.getShaderInfoLog(h));g.attachShader(p,h)}g.linkProgram(p);const u={};for(const n of['R','T','K','cam','V','C','E','t','cell','pas','ed'])u[n]=g.getUniformLocation(p,n);return{p,u}}
 // Programme compilé en arrière-plan : rien n'est interrogé avant la fin, la page reste donc fluide. pret() dit s'il est utilisable
 function lazy(g,v,f,un){const p=g.createProgram(),hs=[[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]].map(([t,s])=>{const h=g.createShader(t);g.shaderSource(h,s);g.compileShader(h);g.attachShader(p,h);return h});g.linkProgram(p);const x=g.getExtension('KHR_parallel_shader_compile'),o={p,u:null,n:0};
@@ -86,8 +83,8 @@ class Gfx{
   if(!glow)return;g.enable(g.CULL_FACE);g.cullFace(g.FRONT);g.uniform1f(u.E,3/view.s);g.drawElements(g.TRIANGLES,m.c,g.UNSIGNED_SHORT,0);g.disable(g.CULL_FACE)}
  // microbe avec ses marques de mutation : fx.vis = ['epine', ...], la plus récente en dernier et la plus grosse ; six au plus
  microbe(id,view,R,T,K,cols,fx={}){const f={...fx,cell:1};this.draw(id,view,R,T,K,cols,fx.glow||0,f);const a=data(id).meta.a;if(!a||!fx.vis)return;const v=fx.vis.slice(-6),d=Math.floor(a.length/3);
-  v.forEach((k,i)=>{if(!MESHES['m_'+k])return;const s=fx.vis.length-v.length+i;for(let j=0;j<3;j++){const q=a[(s%6%d+j*d)%a.length],y=[q[3],q[4],q[5]],h=Math.abs(y[1])>.9?[1,0,0]:[0,1,0];let x=[y[1]*h[2]-y[2]*h[1],y[2]*h[0]-y[0]*h[2],y[0]*h[1]-y[1]*h[0]];const l=Math.hypot(...x);x=x.map(c=>c/l);
-   const z=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],w=app(R,q);this.draw('m_'+k,view,mulm(R,[...x,...y,...z]),[T[0]+w[0]*K,T[1]+w[1]*K,T[2]+w[2]*K],K*(id==='phage'?.62:1)*(i===v.length-1?.5:.4)*(1-.16*j),cols,0,k==='dore'?{...f,cell:0,ed:'doree'}:{...f,cell:0})}})}
+  v.forEach((k,i)=>{if(!MESHES['m_'+k])return;const s=fx.vis.length-v.length+i;for(let j=0;j<(i===v.length-1?3:2);j++){const q=a[(s%6%d+j*d)%a.length],y=[q[3],q[4],q[5]],h=Math.abs(y[1])>.9?[1,0,0]:[0,1,0];let x=[y[1]*h[2]-y[2]*h[1],y[2]*h[0]-y[0]*h[2],y[0]*h[1]-y[1]*h[0]];const l=Math.hypot(...x);x=x.map(c=>c/l);
+   const z=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],w=app(R,q);this.draw('m_'+k,view,mulm(R,[...x,...y,...z]),[T[0]+w[0]*K,T[1]+w[1]*K,T[2]+w[2]*K],K*(id==='phage'?.62:1)*(i===v.length-1?.44:.33)*(1-.16*j),cols,0,k==='dore'?{...f,cell:0,ed:'doree'}:{...f,cell:0})}})}
 }
 const rot=(yaw,pit,rol=0)=>{const a=Math.cos(yaw),b=Math.sin(yaw),c=Math.cos(pit),d=Math.sin(pit),e=Math.cos(rol),f=Math.sin(rol);// Rx(pit)*Ry(yaw)*Rz(rol), colonnes
  const y=[[a,0,b],[d*b,c,-d*a],[-c*b,d,c*a]],m=y.map(r=>[r[0]*e+r[1]*f,-r[0]*f+r[1]*e,r[2]]);return[m[0][0],m[1][0],m[2][0],m[0][1],m[1][1],m[2][1],m[0][2],m[1][2],m[2][2]]};

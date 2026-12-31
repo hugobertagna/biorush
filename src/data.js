@@ -1,6 +1,6 @@
 // Contenu du jeu. Tout est fictif : ce sont des règles de jeu, pas de la biologie applicable.
 (function(root){
-const TAGS={Furtif:'#8296b8',Lytique:'#d4214a',Symbiotique:'#5aa04c',Oxydant:'#e8742a',Acide:'#e3cf22','Aérien':'#a5cfe0',Aquatique:'#1f8fa0','Mutagène':'#8450bd'};
+const TAGS={Furtif:'#8a63f0',Lytique:'#e8283f',Symbiotique:'#3fb052',Oxydant:'#ff7a2b',Acide:'#f2d21b','Aérien':'#8fd3f2',Aquatique:'#12a5a0','Mutagène':'#c23bd6'};
 // nom affiché d'une famille ; en anglais, src/langue.js remplit cette table
 const FAM={},TN=t=>FAM[t]||t;
 const STATS={inf:'Contagion',let:'Mortalité',fur:'Discrétion',air:'Air',mer:'Mer',sol:'Terre'};
@@ -101,7 +101,7 @@ const POP=8.3e9; // population mondiale, estimation fin 2026
 const ERES=[
  {id:'1900',de:1900,a:1929,niv:'Très facile',lab:.33,f:2.6,mer:1,txt:'Presque aucun laboratoire'},
  {id:'1930',de:1930,a:1959,niv:'Facile',lab:.41,f:2.35,mer:1,txt:'Quelques laboratoires, soins limités'},
- {id:'1960',de:1960,a:1989,niv:'Moyen',lab:.49,f:2.1,txt:'Vraie recherche, médecine moderne'},
+ {id:'1960',de:1960,a:1989,niv:'Moyen',lab:.49,f:2.1,txt:'Recherche organisée, médecine moderne'},
  {id:'1990',de:1990,a:2019,niv:'Difficile',lab:.6,f:1.8,txt:'Laboratoires connectés'},
  {id:'2020',de:2020,a:2029,niv:'Très difficile',lab:.74,f:1.52,txt:'Remède très rapide, soins partout'},
  // la Terre du futur ne sort jamais au hasard : il faut la choisir

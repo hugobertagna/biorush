@@ -60,7 +60,7 @@ uniform vec2 z;vec3 dirOf(vec2 u){float a=(u.x-.5)*6.2831853,b=(.5-u.y)*3.141592
 `;
 const FS=`#version 300 es
 ${NO}uniform sampler2D A,I,S,K,T0,L0,N0;uniform mat3 R;uniform float cam,s,time,ht,ring,heat,tw,fut;uniform int aa;uniform vec2 c;uniform vec3 P[8];uniform float cloud;out vec4 o;
-const vec3 ink=vec3(.03,.05,.07),red=vec3(.86,.07,.11),fire=vec3(1.,.46,.10),hotc=vec3(1.,.84,.42),L=normalize(vec3(-.55,.62,.56)),RN=normalize(vec3(.28,.9,.34));
+const vec3 ink=vec3(.03,.05,.07),red=vec3(.95,.06,.33),fire=vec3(1.,.42,.30),hotc=vec3(1.,.86,.55),L=normalize(vec3(-.55,.62,.56)),RN=normalize(vec3(.28,.9,.34));
 const float O=1.030,TX=.0030680;bool need;
 // rayon du sol et distance signée à la côte (en radians)
 vec2 H(vec3 p){vec4 a=textureLod(A,uv(normalize(p)),0.);return vec2(1.+smoothstep(.500,.532,a.r)*(.006+.023*smoothstep(.05,.95,a.g)),(a.r-.502)*85.*TX);}
@@ -81,19 +81,19 @@ vec4 shade(vec2 f){vec2 q=(f-c)/s;vec3 ro=vec3(0,0,cam),d=normalize(vec3(q,-cam)
     // Terre du futur : rues de néon entre les blocs, fenêtres allumées jour et nuit
     if(fut>0.){float nl=exp(-cell*cell*46.),w1=65.*pw/sqrt(max(mu,.2)),gh2=h1(floor(v*190.));vec3 nc=c1.b<.42?vec3(.05,.80,1.):c1.b<.74?vec3(1.,.10,.72):vec3(1.,.58,.10);float al2=(1.-inf)*lm;E+=nc*nl*(.55+.25*sin(time*1.6+c1.b*20.))*al2;E+=mix(vec3(1.,.82,.5),nc,.45)*step(.62,gh2)*(.35+.65*h1(floor(v*190.)+7.))*.55*smoothstep(1.4,.3,w1*3.)*smoothstep(.1,.5,cell)*al2;}
     // un pays touché se teinte, même là où il n'y a pas encore de malades
-    float on=step(.001,F)*lm;C=mix(C,C*vec3(.90,.48,.46)+vec3(.05,0.,.01),on*(.30+.22*F)*(1.-inf));city*=1.-inf;
-    C=mix(C,vec3(.50,.03,.06),on*br*.42*(1.-inf));
+    float on=step(.001,F)*lm;C=mix(C,C*vec3(.92,.48,.60)+vec3(.05,0.,.03),on*(.30+.22*F)*(1.-inf));city*=1.-inf;
+    C=mix(C,vec3(.50,.02,.18),on*br*.42*(1.-inf));
     // quarantaine : hachures nettes et frontière
     if(g.b>.02){float z=abs(fract((f.x+f.y)/(ht*1.7))-.5)*ht*1.7,st=smoothstep(ht*.20+.6,ht*.20-.6,z);C=mix(C,vec3(.80,.94,1.),lm*g.b*(1.-inf*.45)*max(st*.80,br));E+=vec3(.10,.22,.28)*br*g.b*lm;}
     if(inf>0.){float rn=c1.b,few=1.-smoothstep(.45,.66,F),fall=smoothstep(.93,.985,F),nu=a.a,dome=smoothstep(0.,.42,cell),pulse=pow(.5+.5*sin(time*1.7-c1.g*13.+rn*.8),5.),B=1.+.35*(nu<.5?1.:0.)*(.5-nu);
      // rouge plein : membrane sombre, noyau, reflet
-     vec3 r1=mix(red,P[7],rn*.55)*mix(.70,1.12,dome)*B;r1=mix(r1,vec3(.42,.01,.05),smoothstep(.27,.20,nu)*.85);r1=mix(r1,vec3(.30,.0,.04),ln*.80);r1+=vec3(.30,.10,.05)*pulse*dome;
+     vec3 r1=mix(red,P[7],rn*.55)*mix(.70,1.12,dome)*B;r1=mix(r1,vec3(.42,.0,.16),smoothstep(.27,.20,nu)*.85);r1=mix(r1,vec3(.32,.0,.13),ln*.80);r1+=vec3(.30,.10,.14)*pulse*dome;
      // peu de malades : des points orange qui grouillent
-     if(few>0.){vec3 gp=v*66.,gi=floor(gp);float gh=h1(gi);vec3 gc=.5+.20*sin(time*(.7+gh)+vec3(gh*6.3,gh*17.,gh*31.));float gr=66.*pw/sqrt(max(mu,.2)),k=smoothstep(.40+gr*.5,.40-gr*.5,length(gp-gi-gc))*step(gh,.86);vec3 r0=mix(mix(C*.45,vec3(.50,.045,.05),.78),fire,.06+.86*k);r0=mix(r0,vec3(.30,.01,.03),ln*.55);r1=mix(r1,r0,few);E+=fire*k*few*.16*inf*lm;}
+     if(few>0.){vec3 gp=v*66.,gi=floor(gp);float gh=h1(gi);vec3 gc=.5+.20*sin(time*(.7+gh)+vec3(gh*6.3,gh*17.,gh*31.));float gr=66.*pw/sqrt(max(mu,.2)),k=smoothstep(.40+gr*.5,.40-gr*.5,length(gp-gi-gc))*step(gh,.86);vec3 r0=mix(mix(C*.45,vec3(.55,.03,.18),.78),fire,.06+.86*k);r0=mix(r0,vec3(.32,.0,.12),ln*.55);r1=mix(r1,r0,few);E+=fire*k*few*.16*inf*lm;}
      // pays presque entièrement malade : rouge sombre, craquelures qui luisent
-     float cr=exp(-cell*cell*22.),em=.55+.30*sin(time*1.3+c2.b*7.+c1.b*7.)+.5*pulse;vec3 r2=mix(vec3(.50,.02,.06),vec3(.66,.04,.07),rn)*mix(.75,1.05,dome);r1=mix(r1,r2,fall*.85);E+=vec3(1.,.24,.06)*cr*em*.62*fall*(1.-ded)*inf*lm;
+     float cr=exp(-cell*cell*22.),em=.55+.30*sin(time*1.3+c2.b*7.+c1.b*7.)+.5*pulse;vec3 r2=mix(vec3(.50,.01,.18),vec3(.68,.03,.24),rn)*mix(.75,1.05,dome);r1=mix(r1,r2,fall*.85);E+=vec3(1.,.28,.22)*cr*em*.62*fall*(1.-ded)*inf*lm;
      // morts : cendre, braises dans les fissures
-     vec3 r3=mix(vec3(.105,.085,.09),vec3(.18,.15,.15),rn)*mix(.7,1.15,dome);r1=mix(r1,r3,ded);E+=vec3(.95,.13,.04)*exp(-cell*cell*60.)*em*.60*ded*lm;
+     vec3 r3=mix(vec3(.105,.085,.09),vec3(.18,.15,.15),rn)*mix(.7,1.15,dome);r1=mix(r1,r3,ded);E+=vec3(.95,.12,.22)*exp(-cell*cell*60.)*em*.60*ded*lm;
      C=mix(C,r1,inf*lm);hot=inf*lm*(1.-.75*ded);}
     // front de propagation : liseré brûlant entre malades et sains
     float fr=abs(i1-i2),fg=exp(-fc*(fs>.5?4.6:7.))*fr,fresh=mix(i2*smoothstep(.05,0.,g2.r-k2)*step(g2.r,.995),i1*smoothstep(.05,0.,F-k1)*step(F,.995),sh);float fp=.80+.20*sin(time*2.6+c1.b*5.);C=mix(C,fire,fresh*lm*.55*(1.-ded));E+=(fire*fg*.85+hotc*pow(fg,3.)*.75)*fp*lm+fire*fresh*.18*fp*lm;

@@ -243,7 +243,7 @@ La Terre est divisée en 78 régions, et 71 capitales sont affichées. Chaque r�
 - **Pays riche, très équipé en laboratoires :** départ difficile. L’alerte et le remède y progressent plus vite toute l’année. En échange, tu reçois 4 pièces, ou 2 pour un départ moyen.
 - **Climat :** les pays tempérés sont les plus favorables, les pays chauds un peu moins, les pays froids encore moins. Certaines cartes et le noyau Spore ignorent cette règle.
 
-Sur le globe, l’infection avance cellule par cellule. Les zones infectées sont rouges, les zones mortes sont sombres et les quarantaines sont hachurées. Des informations défilent en bas de l’écran : premiers cas, laboratoires qui s’activent, frontières, réactions du public.
+Sur le globe, l’infection avance cellule par cellule. Les zones infectées virent au rose fuchsine, les zones mortes sont sombres et les quarantaines sont hachurées. Des informations défilent en bas de l’écran : premiers cas, laboratoires qui s’activent, frontières, réactions du public.
 
 Un pays « tombe » quand moins de 40 % de sa population est encore saine. Ses chercheurs cessent alors de travailler sur le remède. Les voyages et les pays tombés qui s’enchaînent en quelques jours forment une chaîne, et une longue chaîne rend les nouveaux foyers plus gros.
 
@@ -536,11 +536,11 @@ Avec la même seed et les mêmes choix, le résultat est identique. Des choix di
 
 **La Terre** a ses vrais continents, avec des océans bleus plus clairs près des côtes, des déserts ocre, des savanes, des prairies, des forêts, des jungles, une toundra, des glaces et des montagnes en relief. Des nuages passent au-dessus. La face opposée au soleil montre les lumières des villes.
 
-**Le labo** ressemble à une paillasse claire. Ta souche pousse dans une boîte de Petri rouge, et les colonies blanches se multiplient au fil des mois. Les molécules et les six microbes sont des modèles 3D faits dans Blender. On voit l’intérieur du bacille, du rétrovirus, de la spore et du bactériophage. Tu peux tourner l’ensemble à la souris. Chaque mutation laisse une marque sur le microbe. Les objets des cartes restent de face et font un tour complet au survol.
+**Le labo** montre ta souche dans un grand champ de microscope posé sur un fond bleu de méthylène. Le tissu autour d’elle est coloré : chaque mois, plus de cellules bleues virent au rose. Les molécules et les six microbes sont des modèles 3D faits dans Blender, comme du verre coloré : on voit au travers l’ADN du bacille, le génome enroulé du virus, le noyau du rétrovirus et le cœur de la spore. Tu peux tourner l’ensemble à la souris. Chaque mutation laisse une marque sur le microbe. Les objets des cartes restent de face et font un tour complet au survol.
 
 **L’espace** entoure les planètes. La caméra tourne lentement autour du globe, devant la Voie lactée et des milliers d’étoiles. Autour de la Terre, on aperçoit la Lune, Mercure, Vénus, Mars, Jupiter, Saturne, Uranus et Neptune. Leurs tailles et leurs distances sont modifiées pour qu’on les voie. Passe la souris dessus pour lire leur nom. Les autres mondes ont leurs propres voisines.
 
-**L’interface** alterne deux ambiances : le labo clair pour préparer ta souche, l’espace sombre pour le menu et l’infection. Le nom de ton virus est écrit au feutre sur un ruban adhésif, et chaque mutation y ajoute ses lettres. Le rouge désigne ce qui est à toi : les infectés et le bouton principal. Le jaune est réservé aux gains. Chaque famille a sa couleur et son pictogramme.
+**L’interface** reprend les colorants d’un microscope : le bleu de méthylène pour le labo, le bleu nuit pour l’espace, le blanc d’une lame pour ce que tu manipules et le rose fuchsine pour ce qui est à toi, les infectés et le bouton principal. Chaque carte est une lame de verre avec son échantillon rond, cerclé de la couleur de sa famille. Le nom de ton virus est écrit au feutre sur l’étiquette de la lame, et chaque mutation y ajoute ses lettres. Sur l’écran titre, un bactériophage géant est posé sur la Terre comme un module lunaire. Le jaune est réservé aux gains. Chaque famille a sa couleur et son pictogramme.
 
 **Sur téléphone**, le jeu se tient droit ou couché. Droit, tout passe sur une colonne : l’objectif en haut, le microbe ou la planète au milieu, les cartes et les boutons sous le pouce. Les textes disent « touche » au lieu de « clique », et les moments forts font vibrer les téléphones Android. Avec « Ajouter à l’écran d’accueil », le jeu s’ouvre en plein écran.
 
