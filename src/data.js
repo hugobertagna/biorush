@@ -1,6 +1,8 @@
 // Contenu du jeu. Tout est fictif : ce sont des règles de jeu, pas de la biologie applicable.
 (function(root){
 const TAGS={Furtif:'#8296b8',Lytique:'#d4214a',Symbiotique:'#5aa04c',Oxydant:'#e8742a',Acide:'#e3cf22','Aérien':'#a5cfe0',Aquatique:'#1f8fa0','Mutagène':'#8450bd'};
+// nom affiché d'une famille ; en anglais, src/langue.js remplit cette table
+const FAM={},TN=t=>FAM[t]||t;
 const STATS={inf:'Contagion',let:'Mortalité',fur:'Discrétion',air:'Air',mer:'Mer',sol:'Terre'};
 const CORES=[
  {id:'bacterie',name:'Bacille',lat:'Fluvibacter ubiquis',s:{inf:4,let:1,fur:1,sol:3,mer:2},tags:['Aquatique'],txt:'Solide et régulier. Voyage par la terre et la mer.'},
@@ -244,5 +246,5 @@ const SAUVAGES=[
  {id:'micro',name:'Micro-planète',txt:'Peu d’habitants, mais très résistants',niv:'Difficile',n:4,lo:5.1,hi:6.6,l:1.45,f:.7,res:.8,pan:1,imm:2,g:.68},
  {id:'ruche',name:'Planète-ruche',txt:'La panique monte 2 fois plus vite',niv:'Difficile',n:4,lo:13.3,hi:15,l:1.3,f:.47,res:1,pan:2,imm:1,g:1.12},
  {id:'savante',name:'Planète savante',txt:'Chercheurs super avancés, présents partout',niv:'Très difficile',n:5,lo:8.5,hi:10.6,l:1.15,f:.85,res:1,pan:1,imm:1,g:1}];
-root.DATA={SAUVAGES,ASTRES,TAGS,STATS,CORES,MOLS,EDITIONS,REACT,RELICS,HUBS,POP,ERES,PEUPLE,TRAITS,MONTHS,BONUS,EVENTS,BOSSES,KITS,NOMS};
+root.DATA={TN,SAUVAGES,ASTRES,TAGS,STATS,CORES,MOLS,EDITIONS,REACT,RELICS,HUBS,POP,ERES,PEUPLE,TRAITS,MONTHS,BONUS,EVENTS,BOSSES,KITS,NOMS};
 })(typeof window!=='undefined'?window:globalThis);

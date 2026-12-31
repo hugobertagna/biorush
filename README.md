@@ -1,6 +1,6 @@
 # Biorush
 
-**[Jouer dans le navigateur](https://hugobertagna.github.io/biorush/)**
+**[Jouer dans le navigateur](https://hugobertagna.github.io/biorush/)** ou **[Play in English](https://hugobertagna.github.io/biorush/en/)**
 
 Biorush mélange un jeu de cartes à combos et une carte du monde qui s’infecte en direct.
 
@@ -39,6 +39,7 @@ JavaScript, WebGL2 et Web Audio, sans dépendance. Les microbes et les cartes so
 - `src/engine.js` : règles, seeds, propagation et score
 - `src/data.js` : microbes, cartes, combos, reliques, mutations, événements
 - `src/main.js` et `src/style.css` : écrans et animations
+- `src/langue.js` et `src/en.json` : version anglaise, tirée du code français à la construction
 - `src/gfx.js`, `src/planet.js`, `src/sky.js` : microbes, planètes et espace
 - `src/audio.js` et `sons/` : musique et effets
 - `blender/make_molecules.py` : modèles 3D

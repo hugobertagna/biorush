@@ -377,10 +377,10 @@ function why(st,q){
   if(z==='conflict'){const n=rx(z0).filter(x=>x.bad).length;return n?U(n>1?`Retourne ${n} conflits`:'Retourne ton conflit'):I('Utile seulement avec un conflit')}
   if(z==='empty')return free>1?U('Profite de tes places vides'):X('Aucune place vide pour elle');
   const im=immuns(st,planetOf(st)+(st.warp?1:0));if(tagsOf(it).every(t=>im.includes(t)))return X('Famille immunisée sur cette planète');
-  const t=tagsOf(it).slice().sort((x,y)=>z1.tags[y]-z1.tags[x])[0];if(z1.tags[t]>2&&z1.vac!==t)return U(`${z1.tags[t]}e carte ${t}`);
+  const t=tagsOf(it).slice().sort((x,y)=>z1.tags[y]-z1.tags[x])[0];if(z1.tags[t]>2&&z1.vac!==t)return U(`${z1.tags[t]}e carte ${D.TN(t)}`);
   if(z==='hubs')return(st.w?.touched||0)>=a?U('Assez de pays touchés pour elle'):I(`Attend ${a} pays touchés`);
   if(z==='first')return I('À poser tout à gauche');if(z==='copy')return I('Copie la carte à sa gauche');if(z==='rand')return I('Un pari : ×1 à ×3');if(z==='grow')return I('Grandit chaque mois');
-  if(z==='chain')return I('Utile si tu voyages beaucoup');if(z==='collapse')return I('Utile quand des pays tombent');if(z==='add')return U(`+${Math.round(a*100)} % d’infections`);if(z==='x')return U(`Infections ×${FR(a)}`);if(z==='perTag')return I(`Ajoute d’autres cartes ${a}`);
+  if(z==='chain')return I('Utile si tu voyages beaucoup');if(z==='collapse')return I('Utile quand des pays tombent');if(z==='add')return U(`+${Math.round(a*100)} % d’infections`);if(z==='x')return U(`Infections ×${FR(a)}`);if(z==='perTag')return I(`Ajoute d’autres cartes ${D.TN(a)}`);
   const s=Object.keys(m.s).filter(k=>m.s[k]).sort((x,y)=>Math.abs(m.s[y])-Math.abs(m.s[x]));for(const k of s){const r=stat(k,m.s[k]);if(r.k==='up')return r}return s.length?stat(s[0],m.s[s[0]]):I('Une famille de plus')}
  if('relic'in q){const x=D.RELICS.find(o=>o.id===q.relic);if(!x)return null;const g=rx(z0).filter(o=>!o.bad).length,k=rx(z0).filter(o=>o.bad).length,cod=codons(c),on=cod.filter(o=>o.e).length,al=st.w?st.w.h.filter(h=>h.al>=.15).length:0,free=st.slots-st.build.length;
   switch(x.id){case'fiole':return U('+50 % d’infections');case'masque':return stat('air',2);case'ancre':return stat('mer',2);case'hazmat':return U('Une action de plus par mois');case'centri':return dnaOn(c)?U('2 modifications d’ADN par mois'):I('Utile dès que l’ADN s’ouvre');
@@ -394,7 +394,7 @@ function why(st,q){
   switch(b.id){case'croc':case'sommeil':{c.drifts.push({tag:null,add:b.fx.add||0,s:b.fx.s});const z1=strain(c),lost=z0.steps.find(x=>!x.rx&&x.us.length===1&&!z1.steps.some(y=>y.n===x.n));if(lost)return X('Éteint '+lost.n);if(b.id==='sommeil')return z0.s.let>0?U('Tes malades vivent plus longtemps'):X('Ta Mortalité est déjà à zéro');return z1.risk.l>z0.risk.l&&z1.risk.l>1?X('Elle tuerait trop vite'):U('+80 % d’infections')}
    case'helice':return I('Pour écrire tes codes ADN');case'greffe':return codons(c).every(o=>o.e)?I('ADN complet : 5 pièces à la place'):U('Un code ADN actif en plus');case'bis':return U('Renforce la carte de ton choix');case'cristal':return U('+50 % d’infections');case'prisme':return I('Une famille au hasard en plus');
    case'dorure':return U('Rapporte 2 pièces par mois');case'surcharge':return z0.s.let>9?X('Ta Mortalité est déjà haute'):U('Infections ×1,6, plus de morts');
-   case'teinte':{for(const x of c.build){if(tagsOf(x).includes(st.tint))continue;const o=x.xt;x.xt=st.tint;const d=diff(strain(c));x.xt=o;if(d&&d.k==='up')return d}return I('Ajoute la famille '+(st.tint||''))}
+   case'teinte':{for(const x of c.build){if(tagsOf(x).includes(st.tint))continue;const o=x.xt;x.xt=st.tint;const d=diff(strain(c));x.xt=o;if(d&&d.k==='up')return d}return I('Ajoute la famille '+D.TN(st.tint||''))}
    case'archives':return(w?.cure||0)>.1?U(`Remède : ${Math.round(w.cure*100)} % puis ${Math.round(w.cure*100-10)} %`):I('Le remède est encore bas');case'pistes':{const n=w?w.h.filter(h=>h.al>=.15).length:0;return n?U(n>1?`${n} pays en alerte se calment`:'Un pays en alerte se calme'):I('Aucun pays n’est en alerte')}
    case'soute':return w&&w.h.every(h=>h.on)?X('Tous les pays sont déjà touchés'):U('3 pays touchés sans voyager');case'prime':return U('+8 pièces tout de suite');case'vol':return U('Une carte gratuite, au hasard');case'caisse':return U('Une relique gratuite, au hasard')}
   const k=Object.keys(b.fx?.s||{})[0];return k?stat(k,b.fx.s[k]):I('Change ta souche')}
@@ -424,7 +424,8 @@ function restore(o){try{const st=typeof o==='string'?JSON.parse(o):JSON.parse(JS
  if(st.v===2){st.v=3;st.kit='std';st.jour=null;st.nom={p:'',r:st.name,s:''};st.vis=[];st.pack=null;st.log={...st.log,by:{},combo:null};st.bosses=newRun(st.seed,'std',2026).bosses}
  ok(D.KITS.some(k=>k.id===st.kit)&&(st.jour===null||/^\d{4}-\d\d-\d\d$/.test(st.jour))&&st.nom&&NOM.test(st.nom.r)&&[st.nom.p,st.nom.s].every(x=>x===''||D.BONUS.some(b=>b.aff===x))&&arr(st.vis,v=>D.BONUS.some(b=>b.vis===v)));
  ok(num(st.money,st.edits)&&int(st.slots,3,6)&&arr(st.build,card)&&arr(st.bag,card)&&st.bag.length<=MAXBAG&&arr(st.relics,isRel)&&arr(st.coreOffer,isCore)&&(st.phase==='core'?st.coreOffer.length:isCore(st.core)));
- st.anom=Array.isArray(st.anom)?st.anom.map(a=>Array.isArray(a)&&typeof a[2]==='string'?[a[0],a[1],a[2].replace('Paradoxe','Mutinerie'),a[3]]:a):st.anom;
+ // les noms des réactions uniques suivent la langue du jeu
+ if(Array.isArray(st.anom)){const A=newRun(st.seed,'std',2026).anom;st.anom=st.anom.map((a,i)=>Array.isArray(a)&&A[i]&&A[i][0]===a[0]&&A[i][1]===a[1]?[a[0],a[1],A[i][2],a[3]]:a)}
  ok(st.rngs&&num(...Object.values(st.rngs))&&st.log&&num(st.log.best)&&st.log.by&&num(...Object.values(st.log.by)));
  ok(arr(st.drifts,d=>d&&(!d.tag||isTag(d.tag))&&num(d.add||0)&&(!d.s||SK(d.s)))&&arr(st.dna,x=>'ATCG'.includes(x)&&x.length===1)&&st.dna.length===12&&st.codons&&Object.values(st.codons).every(e=>Array.isArray(e)&&(e[0]==='x'||e[0]==='add'||e[0]in VOIX)&&num(e[1])));
  ok(arr(st.anom,a=>Array.isArray(a)&&isTag(a[0])&&isTag(a[1])&&typeof a[2]==='string'&&num(a[3]))&&arr(st.events,e=>D.EVENTS.some(x=>x.id===e))&&st.events.length>=120&&arr(st.bosses,e=>D.BOSSES.some(x=>x.id===e))&&st.bosses.length);

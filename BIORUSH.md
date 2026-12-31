@@ -540,6 +540,8 @@ Avec la même seed et les mêmes choix, le résultat est identique. Des choix di
 
 **Sur téléphone**, le jeu se tient droit ou couché. Droit, tout passe sur une colonne : l’objectif en haut, le microbe ou la planète au milieu, les cartes et les boutons sous le pouce. Les textes disent « touche » au lieu de « clique », et les moments forts font vibrer les téléphones Android. Avec « Ajouter à l’écran d’accueil », le jeu s’ouvre en plein écran.
 
+**Deux langues** sont disponibles, le français et l’anglais. Le jeu suit la langue du navigateur, et un bouton du menu permet d’en changer sans perdre sa partie. Une seed donne la même partie dans les deux langues.
+
 **Le menu** s’ouvre sur la planète en train d’être contaminée. On y trouve Reprendre, Nouvelle partie, Partie du jour, Collection, Jouer une seed, Comment jouer et Réglages. Il se parcourt à la souris ou avec les flèches du clavier.
 
 **Les écrans** s’enchaînent avec un diaphragme rond qui s’ouvre, comme celui d’un microscope.
