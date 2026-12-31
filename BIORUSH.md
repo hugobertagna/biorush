@@ -574,11 +574,11 @@ Des joueurs automatiques ont testé l’équilibrage avec le jeu en direct, sur 
 
 | Époque | Bon joueur : Terre finie | Débutant : Terre finie |
 | --- | --- | --- |
-| 1900 à 1929 | 100 % | 90 % |
-| 1930 à 1959 | 100 % | 83 % |
-| 1960 à 1989 | 100 % | 55 % |
-| 1990 à 2019 | 100 % | 20 % |
-| 2020 à 2029 | 90 % | 5 % |
+| 1900 à 1929 | 100 % | 85 % |
+| 1930 à 1959 | 100 % | 80 % |
+| 1960 à 1989 | 100 % | 53 % |
+| 1990 à 2019 | 98 % | 28 % |
+| 2020 à 2029 | 93 % | 5 % |
 
 - **Bon joueur :** il suit la prévision, joue ses 2 actions, réussit trois cibles sur quatre et arrête trois convois sur quatre.
 - **Débutant :** il part au hasard, joue une action par mois, rate une cible et un convoi sur deux, et choisit souvent ses cartes au hasard.
