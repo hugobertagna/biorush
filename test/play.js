@@ -27,6 +27,7 @@ async function run(fn){
    key:async k=>{await send('Input.dispatchKeyEvent',{type:'keyDown',key:k,code:k});await send('Input.dispatchKeyEvent',{type:'keyUp',key:k,code:k})},
    until:async(x,ms=30000)=>{const t=Date.now();while(Date.now()-t<ms){if(await g.eval(x).catch(()=>0))return true;await sleep(150)}throw Error('jamais vrai : '+x)},
    shot:async f=>{const r=await send('Page.captureScreenshot',{format:/\.jpe?g$/.test(f)?'jpeg':'png'});fs.mkdirSync(path.dirname(path.resolve(f)),{recursive:true});fs.writeFileSync(f,Buffer.from(r.data,'base64'))},
+   coupe:()=>{srv.closeAllConnections?.();srv.close()},
    fps:()=>g.eval('await new Promise(r=>{let n=0,t=performance.now();const f=()=>{n++;performance.now()-t<1500?requestAnimationFrame(f):r(Math.round(n/1.5))};f()})')};
   return await fn(g);
  }finally{try{ws?.close()}catch{}p.kill();srv.close();srv.closeAllConnections?.();await sleep(300);try{fs.rmSync(dir,{recursive:true,force:true})}catch{}}

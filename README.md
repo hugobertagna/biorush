@@ -32,6 +32,8 @@ Sur téléphone, le jeu se tient droit ou couché, et tout se joue au doigt. Ave
 
 Télécharge le dépôt et ouvre `index.html` dans Chrome, Edge ou Firefox. Garde le dossier `sons` à côté.
 
+La version en ligne s’ouvre aussi sans connexion après une première visite.
+
 ## Le code
 
 JavaScript, WebGL2 et Web Audio, sans dépendance. Les microbes et les cartes sont modélisés dans Blender.
@@ -49,6 +51,7 @@ node build.js                      construit index.html et Biorush.html
 node --test test/engine.test.js    lance les tests des règles
 node test/guide.js 60              mesure la difficulté
 node test/play.js scenario.js      joue dans un vrai Chrome sans fenêtre
+node test/annee.js                 joue une année entière à l'écran et relève les défauts
 ```
 
 Toutes les règles sont décrites dans [BIORUSH.md](BIORUSH.md). Pour changer les sons, lis [SONS.md](SONS.md).

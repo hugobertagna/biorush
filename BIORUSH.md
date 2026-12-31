@@ -268,7 +268,7 @@ Une action non utilisée rapporte une pièce si le mois est gagné.
 
 Pendant le mois, tu joues sur le globe au lieu de regarder.
 
-- **Éternuements :** clique sur un pays pour éternuer dessus. Un pays encore sain reçoit ses premiers cas. Tu as 3 charges au plus, et une revient tous les 4 jours.
+- **Éternuements :** clique sur un pays pour éternuer dessus. Un pays encore sain reçoit ses premiers cas. Tu as 3 charges au plus, et une revient tous les 4 jours. Un éternuement touche plus de monde quand l’épidémie a pris de l’avance, surtout de février à avril.
 - **Cibles :** cinq fois par mois, un cercle se referme sur un pays. Cette cible est gratuite. Elle vaut × 1,5, ou × 3 si tu cliques quand les cercles se touchent.
 - **Convois médicaux :** à partir de février, ils partent des pays riches. Arrêté, un convoi fait reculer le remède de 1 %. Arrivé, il le fait avancer de 1 %.
 - **Frénésie :** cibles, bulles et convois remplissent la jauge. Pleine, tous tes clics sont gratuits pendant 5 jours.
@@ -449,6 +449,7 @@ Une seed est un code qui fixe tout le hasard d’une partie : noyaux proposés,
 - Sans seed, le jeu en invente une nouvelle : retomber sur la même partie est presque impossible.
 - Avec une seed, tu retrouves exactement la même partie.
 - Tu peux copier la tienne et l’envoyer à quelqu’un pour comparer vos résultats. L’année et le kit de départ sont écrits à la fin.
+- **Défier un ami** envoie un lien qui ouvre ta partie, avec ton score à battre. Le résultat s’affiche à la fin de la sienne.
 - La **partie du jour** utilise une seed fixée par la date : tout le monde joue la même, avec le Labo standard.
 
 ### L’année de départ
@@ -544,6 +545,8 @@ Avec la même seed et les mêmes choix, le résultat est identique. Des choix di
 **Sur téléphone**, le jeu se tient droit ou couché. Droit, tout passe sur une colonne : l’objectif en haut, le microbe ou la planète au milieu, les cartes et les boutons sous le pouce. Les textes disent « touche » au lieu de « clique », et les moments forts font vibrer les téléphones Android. Avec « Ajouter à l’écran d’accueil », le jeu s’ouvre en plein écran.
 
 **Deux langues** sont disponibles, le français et l’anglais. Le jeu suit la langue du navigateur, et un bouton du menu permet d’en changer sans perdre sa partie. Une seed donne la même partie dans les deux langues.
+
+**Sans connexion**, le jeu en ligne s’ouvre encore après une première visite, avec les sons déjà chargés. Si le téléphone peine, l’image 3D perd un peu de netteté pour rester fluide.
 
 **Le menu** s’ouvre sur la planète en train d’être contaminée. On y trouve Reprendre, Nouvelle partie, Partie du jour, Collection, Jouer une seed, Comment jouer et Réglages. Il se parcourt à la souris ou avec les flèches du clavier.
 

@@ -251,3 +251,7 @@ button{min-height:44px}.go{min-height:52px;font-size:20px}
 @media(min-width:861px) and (min-height:601px){.fou{grid-template-columns:1fr}}
 /* téléphone droit : une nouvelle longue passe sur deux lignes, et les plus petits textes grandissent */
 @media(max-width:600px) and (orientation:portrait){#news{white-space:normal;align-items:center;line-height:19px}#news b{align-self:stretch;display:grid;place-items:center}#news span{padding:6px 0;text-wrap:balance}.rar em{font-size:11px}.lv{font-size:12px!important}#top>.ou{font-size:17px;letter-spacing:-.01em}}
+/* défi envoyé par un ami */
+#re .row{flex-wrap:wrap}#re .row .ami{background:var(--amb);color:var(--ink)}.core .am{color:#8a5a00;white-space:nowrap}
+@media(max-width:600px) and (orientation:portrait){#re .row .ami{grid-column:1/-1}}
+@media(max-width:600px) and (orientation:portrait){#mois b{white-space:nowrap;font-size:min(26vw,120px,calc(170vw/var(--n,8)))}}

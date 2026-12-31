@@ -661,7 +661,6 @@
 "<div class=\"over m lit\"><div class=\"box pause\"><div><h2>Pause</h2><ul class=\"menu\"><li class=\"f\"><button data-a=\"close\">Continuer</button></li><li><button data-a=\"codex\">Aide</button></li><li><button data-a=\"partie\">Stats de la partie</button></li><li><button data-a=\"quit\">Revenir au titre</button></li></ul>":"<div class=\"over m lit\"><div class=\"box pause\"><div><h2>Pause</h2><ul class=\"menu\"><li class=\"f\"><button data-a=\"close\">Continue</button></li><li><button data-a=\"codex\">Help</button></li><li><button data-a=\"partie\">Run stats</button></li><li><button data-a=\"quit\">Back to title</button></li></ul>",
 "<p class=\"mut\">Si tu quittes, tu reprendras au début ":"<p class=\"mut\">If you quit, you’ll resume at the start of ",
 "</div><div><h3>Seed de la partie</h3><b class=\"sd\">":"</div><div><h3>Run seed</h3><b class=\"sd\">",
-"</b><p class=\"mut\">Donne-la à quelqu’un pour qu’il ait la même année, les mêmes cartes, combos et planètes.</p><div class=\"row\" style=\"margin-top:12px\"><button data-a=\"copy\">Copier la seed</button></div><h3>Réglages</h3>":"</b><p class=\"mut\">Give it to someone and they get the same year, cards, combos and planets.</p><div class=\"row\" style=\"margin-top:12px\"><button data-a=\"copy\">Copy seed</button></div><h3>Settings</h3>",
 "<p class=\"mut\">La même seed donne toujours la même année, les mêmes cartes, combos et planètes.</p><div class=\"seedf\"><input id=\"seed\" maxlength=\"28\" aria-label=\"Seed\" placeholder=\"ABCD-EFGH/1911\" autocomplete=\"off\" spellcheck=\"false\"><button class=\"go\" data-a=\"seed\">Jouer</button></div><p class=\"hint\" role=\"alert\"></p>":"<p class=\"mut\">The same seed always gives the same year, cards, combos and planets.</p><div class=\"seedf\"><input id=\"seed\" maxlength=\"28\" aria-label=\"Seed\" placeholder=\"ABCD-EFGH/1911\" autocomplete=\"off\" spellcheck=\"false\"><button class=\"go\" data-a=\"seed\">Play</button></div><p class=\"hint\" role=\"alert\"></p>",
 " de tes fichiers sur ":" of your files out of ",
 " sont chargés. Clique pour écouter.</p><div class=\"sons\">":" are loaded. Click to listen.</p><div class=\"sons\">",
@@ -988,7 +987,6 @@
 "record égalé":"record matched",
 "record, il te manquait ":"record, you were short by ",
 "</b>prochain kit : ":"</b>next kit: ",
-"<div class=\"row c\"><button data-a=\"partie\">Stats</button><button data-a=\"copy\">Copier la seed</button><button data-a=\"again\">Rejouer</button><button data-a=\"quit\">Titre</button><button class=\"go\" data-a=\"encore\">Encore une</button></div>":"<div class=\"row c\"><button data-a=\"partie\">Stats</button><button data-a=\"copy\">Copy seed</button><button data-a=\"again\">Replay</button><button data-a=\"quit\">Title</button><button class=\"go\" data-a=\"encore\">One more run</button></div>",
 "Objectif atteint, ":"Goal reached, ",
 "Partie terminée, ":"Run over, ",
 "<button class=\"go\" data-a=\"toshop\">Continuer</button>":"<button class=\"go\" data-a=\"toshop\">Continue</button>",
@@ -1100,5 +1098,15 @@
 " pièces sur un total plus haut que prévu. Seul ton jeu pendant le mois permet de l’atteindre. Raté, tu perds la mise, pas la partie.":" coins on a total above the forecast. Only your play during the month can get you there. Miss it and you lose the stake, not the run.",
 "<button data-a=\"sellc\">Vendre ":"<button data-a=\"sellc\">Sell ",
 "Ta réserve est pleine. Clique sur une de tes cartes en bas pour la vendre.":"Your reserve is full. Click one of your cards below to sell it.",
-"Ta réserve est pleine. Laquelle veux-tu vendre pour garder celle-ci ?<span class=\"troc\">":"Your reserve is full. Which card do you want to sell to keep this one?<span class=\"troc\">"
+"Ta réserve est pleine. Laquelle veux-tu vendre pour garder celle-ci ?<span class=\"troc\">":"Your reserve is full. Which card do you want to sell to keep this one?<span class=\"troc\">",
+" <b class=\"am\">Score de ton ami à battre : ":" <b class=\"am\">Your friend’s score to beat: ",
+" infectés.</b>":" infected.</b>",
+"</b><p class=\"mut\">Donne-la à quelqu’un pour qu’il ait la même année, les mêmes cartes, combos et planètes.</p><div class=\"row\" style=\"margin-top:12px\"><button data-a=\"copy\">Copier la seed</button><button data-a=\"defi\">Défier un ami</button></div><h3>Réglages</h3>":"</b><p class=\"mut\">Give it to someone so they get the same year, cards, combos and planets.</p><div class=\"row\" style=\"margin-top:12px\"><button data-a=\"copy\">Copy seed</button><button data-a=\"defi\">Challenge a friend</button></div><h3>Settings</h3>",
+"score de ton ami, battu":"your friend’s score, beaten",
+"score de ton ami, égalé":"your friend’s score, matched",
+"score de ton ami, il te manquait ":"your friend’s score, you were short by ",
+"<div class=\"row c\"><button data-a=\"partie\">Stats</button><button data-a=\"copy\">Copier la seed</button><button data-a=\"again\">Rejouer</button><button data-a=\"quit\">Titre</button><button class=\"ami\" data-a=\"defi\">Défier un ami</button><button class=\"go\" data-a=\"encore\">Encore une</button></div>":"<div class=\"row c\"><button data-a=\"partie\">Stats</button><button data-a=\"copy\">Copy seed</button><button data-a=\"again\">Replay</button><button data-a=\"quit\">Title</button><button class=\"ami\" data-a=\"defi\">Challenge a friend</button><button class=\"go\" data-a=\"encore\">One more run</button></div>",
+"J’ai atteint ":"I reached ",
+" infectés sur Biorush. Fais mieux avec la même partie :":" infected in Biorush. Beat me on the same run:",
+"Lien copié":"Link copied"
 }
