@@ -24,7 +24,7 @@ const PATCHS={
   ["s.replace(/double-clique pour/g,'touche deux fois pour').replace(/Clique sur /g,'Touche ').replace(/clique sur /g,'touche ').replace(/Clique\\b/g,'Touche').replace(/clique\\b/g,'touche')","s.replace(/double-click/g,'double-tap').replace(/\\bClick\\b/g,'Tap').replace(/\\bclick\\b/g,'tap')"],
   [".toString().replace('.',',').replace(/,0+$/,'')",".toString().replace(/\\.0+$/,'')"],
   ["m.toLocaleString('fr-FR'","m.toLocaleString('en-US'"],["toLocaleString('fr-FR')","toLocaleString('en-US')"],
-  ["f1(n/1e6)+' M'","f1(n/1e6)+'M'"],["f1(n/1e9)+' Md'","f1(n/1e9)+'B'"],
+  ["f1(n/1e6)+'\\u00a0M'","f1(n/1e6)+'M'"],["f1(n/1e9)+'\\u00a0Md'","f1(n/1e9)+'B'"],
   [".replace(/\\.0$/,'').replace('.',',')",".replace(/\\.0$/,'')"],
   ["n>1?'s':''}`,low","n===1?'':'s'}`,low"],
   ["'par carte '+TN(a)]","'per '+TN(a)+' card']"],

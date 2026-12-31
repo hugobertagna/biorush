@@ -272,3 +272,14 @@ button{min-height:44px}.go{min-height:52px;font-size:20px}
 }
 /* une seule consigne à la fois sur le globe : la cible passe avant la bulle */
 #ui:has(#cbl .cib span) .bu:not(.cib)>span{visibility:hidden}
+/* réserve sur téléphone droit : la valeur, puis l'effet dessous, sans mot coupé */
+@media(max-width:600px) and (orientation:portrait){
+.zone.bag .card,.zone.bag .slot{height:66px;width:122px}
+.zone.bag .card{grid-template:21px 1fr/46px minmax(0,1fr)}
+.zone.bag .nm{padding:0 3px!important}.zone.bag .nm b{font-size:12px;letter-spacing:-.02em}
+.zone.bag .ef{flex-direction:column;gap:0;justify-content:center;padding:0 2px!important}
+.zone.bag .ef>b{font-size:16px;line-height:16px}.zone.bag .ef>b.lg{font-size:14px;white-space:nowrap}
+.zone.bag .ef>span{font-size:11.5px;line-height:11.5px;letter-spacing:-.02em}:lang(en) .zone.bag .ef>span{font-size:11px;letter-spacing:-.03em}
+}
+/* téléphone couché : le défi fou tient sur deux lignes et laisse voir les statistiques */
+@media(max-height:600px) and (min-width:601px){.fou{grid-template-columns:1fr auto}.fou span{font-size:0}.fou span b{font-size:16px}#goal .fou+p{display:none}}

@@ -34,7 +34,7 @@ const f1=v=>(v>=100?Math.round(v):v>=10?v.toFixed(1):v.toFixed(2)).toString().re
 const EXP='⁰¹²³⁴⁵⁶⁷⁸⁹',puis=(n,d)=>{let e=Math.floor(Math.log10(n)),m=+(n/10**e).toFixed(d);if(m>=10){m/=10;e++}return m.toLocaleString('fr-FR',{minimumFractionDigits:d>1?d:0,maximumFractionDigits:d})+' × 10'+[...String(e)].map(c=>EXP[c]).join('')};
 // à partir de mille milliards, on écrit en puissances de dix
 const full=n=>n>=1e12?puis(n,3):Math.floor(n+1e-6).toLocaleString('fr-FR');
-const fmt=n=>n<1e6?full(n):n<1e9?f1(n/1e6)+' M':n<1e12?f1(n/1e9)+' Md':puis(n,1);
+const fmt=n=>n<1e6?full(n):n<1e9?f1(n/1e6)+'\u00a0M':n<1e12?f1(n/1e9)+'\u00a0Md':puis(n,1);
 const num=v=>v>=100?Math.round(v)+'':v.toFixed(1).replace(/\.0$/,'').replace('.',','),pc=v=>Math.round(v*100)+' %',xs=v=>v<1?'−'+pc(1-v):'×'+num(v);
 const pcs=n=>`${n} pièce${n>1?'s':''}`,low=t=>t.charAt(0).toLowerCase()+t.slice(1);
 const LANG=window.BIOLANG||'fr';
