@@ -181,3 +181,19 @@ test('Terre du futur : jamais tirée au sort, seed par année, drones à 2 %', (
   const s = E.newRun('NEON', 'std', 2432); A.equal(s.ere, '2400'); A.equal(s.an, 2432); A.ok(E.world(s).futur); A.ok(E.world(s).hubs.every(h => !h.cap || h.name.startsWith('Néo-')));
   A.ok(DATA.HUBS.every(h => !h.name.startsWith('Néo-'))); E.chooseCore(s, s.coreOffer[0], 'x'); A.equal(E.launch(s, 0).cvk, .02);
 });
+test('défi fou : mise au lancement, gain et série, jamais pendant les 3 premiers mois', () => {
+  const st = E.newRun('TEST-1002', 'std', 1910); E.chooseCore(st, st.coreOffer[0], 'x'); let vus = 0, gagnes = 0, rates = 0;
+  for (let n = 0; n < 9; n++) {
+    E.arrange(st); st.money = Math.max(st.money, 30); const f = E.forecast(st, 4), c = E.cibleFou(st, f);
+    if (st.round < 4) A.equal(c, 0);
+    if (c) { A.ok(c > f.v && c > f.q, 'cible au-dessus de la prévision et de l’objectif'); A.ok(E.parier(st)); A.ok(E.parier(st)); A.equal(st.fou, 0); A.ok(E.parier(st)); vus++ }
+    const m = st.money, serie = st.serie || 0, gain = E.gainFou(st), S = E.launch(st, 4); if (n) A.equal(st.money, m - (c ? E.MISE : 0));
+    A.equal(Math.round(S.fou * 1e6), c); while (!S.done) E.tick(S); if (!c) S.infected = Math.max(S.infected, S.quota * 1.6); else if (n % 2) S.infected = Math.max(S.infected, S.fou * 1.01);
+    const r = E.finish(st, S); if (!r.win) break; A.equal(st.fou, 0);
+    if (c) { const ok = r.score >= c; A.equal(r.fou.ok, ok); A.equal(r.pay.fou, ok ? gain : 0); A.equal(st.serie, ok ? serie + 1 : 0); ok ? gagnes++ : rates++ } else A.equal(r.fou, null);
+    E.takeBonus(st, st.bonus[0], st.build[0].u); if (st.warp) break; st.offer.slice().forEach(x => E.buy(st, x.u)); E.next(st);
+  }
+  A.ok(vus > 1 && gagnes, `${vus} proposés, ${gagnes} gagnés, ${rates} ratés`);
+  const p = E.newRun('TEST-1000', 'std', 1910); E.chooseCore(p, p.coreOffer[0], 'x'); p.round = 4; p.money = 3; A.equal(E.parier(p), false);
+  p.fou = 'x'; p.serie = -2; const q = E.restore(JSON.stringify(p)); A.equal(q.fou, 0); A.equal(q.serie, 0);
+});

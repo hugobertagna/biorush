@@ -81,6 +81,8 @@ Les règles arrivent petit à petit :
 
 Si tu commences un mois avec beaucoup d’avance, un **défi** s’ajoute : atteindre 1,5 fois tes infectés de départ. Réussi, il rapporte 4 pièces. Raté, il ne coûte rien : seul l’objectif normal du mois peut te faire perdre.
 
+D’avril à décembre, quand ta prévision est bonne, tu peux tenter le **défi fou** : tu mises 4 pièces sur un total plus haut que prévu. Seul ton jeu pendant le mois permet de l’atteindre. Réussi, il rapporte 12 pièces, puis 15, 18 et 21 si tu les enchaînes. Raté, tu perds la mise et ta série, mais pas la partie.
+
 Si 93 % de la planète est contaminée, le mois est gagné immédiatement et tu pars sans attendre décembre. C’est un exploit : aucun des joueurs automatiques n’y est arrivé avant décembre en 180 parties.
 
 Tu perds dans trois cas :
@@ -131,7 +133,7 @@ Le noyau est le corps du microbe. La seed t’en propose trois parmi six.
 
 ## 5. Les cartes molécules
 
-Tu commences avec 4 emplacements, et tu peux en acheter jusqu’à 6. Une réserve garde 6 cartes supplémentaires. Le bouton « Arranger pour moi » essaie les cartes de la réserve et garde le montage qui donne la meilleure prévision. Quand une carte de la réserve ferait mieux qu’une carte posée, elle est entourée de jaune et le bouton annonce le gain.
+Tu commences avec 4 emplacements, et tu peux en acheter jusqu’à 6. Une réserve garde 6 cartes supplémentaires. Le bouton « Arranger pour moi » essaie les cartes de la réserve et garde le montage qui donne la meilleure prévision. Quand une carte de la réserve ferait mieux qu’une carte posée, elle est entourée de jaune et le bouton annonce le gain. Dans la boutique, clique sur une de tes cartes pour la vendre. Si ta réserve est pleine quand tu ouvres un échantillon, tu peux échanger une de tes cartes sur place.
 
 Chaque carte a des statistiques, une ou deux familles, et parfois un effet spécial. Il y a 40 cartes et 8 familles : Furtif, Lytique, Symbiotique, Oxydant, Acide, Aérien, Aquatique, Mutagène.
 
@@ -336,6 +338,7 @@ Un mois réussi rapporte :
 - 4 pièces, plus 3 lors d’un mois spécial ;
 - 1, 3 puis 6 pièces quand tu dépasses l’objectif, 1 par bulle jaune et 1 si tu encaisses ;
 - 4 pièces si tu réussis le défi ;
+- 12 à 21 pièces si tu gagnes le défi fou, selon ta série ;
 - 1 pièce par action non utilisée ;
 - quelques pièces selon le nombre de morts ;
 - 1 pièce d’intérêts par tranche de 5 pièces gardées, avec un maximum de 5 ;
