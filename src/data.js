@@ -97,11 +97,11 @@ const RELICS=[
 const POP=8.3e9; // population mondiale, estimation fin 2026
 // époques, de la plus facile à la plus dure. lab : vitesse du remède ; f : force des combos quand les soins manquent ; mer : pas encore d'avions de ligne
 const ERES=[
- {id:'1900',de:1900,a:1929,niv:'Très facile',lab:.35,f:2.4,mer:1,txt:'Presque aucun laboratoire'},
- {id:'1930',de:1930,a:1959,niv:'Facile',lab:.45,f:2.05,mer:1,txt:'Quelques laboratoires, soins limités'},
- {id:'1960',de:1960,a:1989,niv:'Moyen',lab:.55,f:1.8,txt:'Vraie recherche, médecine moderne'},
- {id:'1990',de:1990,a:2019,niv:'Difficile',lab:.69,f:1.5,txt:'Laboratoires connectés'},
- {id:'2020',de:2020,a:2029,niv:'Très difficile',lab:.8,f:1.34,txt:'Remède très rapide, soins partout'},
+ {id:'1900',de:1900,a:1929,niv:'Très facile',lab:.33,f:2.6,mer:1,txt:'Presque aucun laboratoire'},
+ {id:'1930',de:1930,a:1959,niv:'Facile',lab:.41,f:2.35,mer:1,txt:'Quelques laboratoires, soins limités'},
+ {id:'1960',de:1960,a:1989,niv:'Moyen',lab:.49,f:2.1,txt:'Vraie recherche, médecine moderne'},
+ {id:'1990',de:1990,a:2019,niv:'Difficile',lab:.6,f:1.8,txt:'Laboratoires connectés'},
+ {id:'2020',de:2020,a:2029,niv:'Très difficile',lab:.74,f:1.52,txt:'Remède très rapide, soins partout'},
  // la Terre du futur ne sort jamais au hasard : il faut la choisir
  {id:'2400',de:2400,a:2499,niv:'Presque impossible',lab:.95,f:1.2,futur:1,cv:.02,txt:'Des IA cherchent le remède jour et nuit'}];
 // population mondiale en milliards, arrondie, reliée par des droites

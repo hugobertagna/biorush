@@ -62,7 +62,7 @@ DOD=ICO  # les 12 normales du dodécaèdre
 
 # ---------- assemblage
 class B:
-    def __init__(s): s.V=[];s.N=[];s.M=[];s.W=[];s.T=[];s.n=0;s.r=None;s.anc=None;s.core=[]
+    def __init__(s): s.V=[];s.N=[];s.M=[];s.W=[];s.T=[];s.n=0;s.r=None;s.anc=None;s.win=None;s.core=[]
     def add(s,v,n,t,mat,w=0,core=False):
         v=np.asarray(v,float); n=unit(np.asarray(n,float)); t=np.asarray(t,int).reshape(-1,3)
         fn=np.cross(v[t[:,1]]-v[t[:,0]],v[t[:,2]]-v[t[:,0]]); ok=np.linalg.norm(fn,axis=1)>1e-10; t=t[ok]; fn=fn[ok]
@@ -91,14 +91,14 @@ class B:
         k=np.arange(seg); T=[]
         for i in range(m-1): a0=i*seg+k; a1=i*seg+(k+1)%seg; T.append(np.stack([a0,a1,a1+seg],1)); T.append(np.stack([a0,a1+seg,a0+seg],1))
         return s.add(np.concatenate(V),np.concatenate(N),np.concatenate(T),mat if mats is None else [mats(x) for x in X],np.repeat(Wt,seg))
-    def ribbon(s,pts,up,wd,th,mat,w=0):   # ruban plat à bords arrondis ; up : (m,3) normale du ruban
+    def ribbon(s,pts,up,wd,th,mat,w=0,back=None):   # ruban plat à bords arrondis ; up : (m,3) normale du ruban
         p=np.array(pts,float); m=len(p); u=np.linspace(0,1,m); d=unit(np.gradient(p,axis=0)); up=np.broadcast_to(np.array(up,float),(m,3)); z=unit(up-d*(up*d).sum(1)[:,None]); x=np.cross(d,z)
         Wd=np.array([wd(q) if callable(wd) else wd for q in u]); sec=[(1,0,1,0),(.9,1,.35,1),(0,1.15,0,1),(-.9,1,-.35,1),(-1,0,-1,0),(-.9,-1,-.35,-1),(0,-1.15,0,-1),(.9,-1,.35,-1)]; V=[];N=[]
         for i in range(m):
             for a,b,c,e in sec: V.append(p[i]+x[i]*a*Wd[i]+z[i]*b*th); N.append(x[i]*c+z[i]*e)
         T=[]; k=np.arange(8)
         for i in range(m-1): a0=i*8+k; a1=i*8+(k+1)%8; T.append(np.stack([a0,a1,a1+8],1)); T.append(np.stack([a0,a1+8,a0+8],1))
-        s.add(V,N,np.concatenate(T),mat,np.repeat([w(q) if callable(w) else w for q in u],8))
+        s.add(V,N,np.concatenate(T),mat if back is None else np.tile([mat]*4+[back]*4,m),np.repeat([w(q) if callable(w) else w for q in u],8))
         for i,sg in((0,-1),(m-1,1)): s.add(V[i*8:i*8+8],[d[i]*sg]*8,[(0,j,j+1) for j in range(1,7)],mat,w(u[i]) if callable(w) else w)
         return s
     def lathe(s,pr,mat,seg=20,M=None,t=(0,0,0),sc=1,mats=None,fold=None,w=0):   # profil (rayon, y) autour de y
@@ -166,105 +166,115 @@ O={}
 def reg(f): O[f.__name__.strip('_')]=f; return f
 
 # ---------- les six microbes
+ridges=lambda C,w,h:(lambda d:h*np.exp(-(np.diff(np.sort(np.arccos(np.clip(d@C.T,-1,1)),1)[:,:2],axis=1)[:,0]/w)**2))   # arêtes entre alvéoles voisines
+cobbles=lambda C,w,h:(lambda d:h*np.exp(-(np.arccos(np.clip((d@C.T).max(1),-1,1))/w)**2))                               # petits galets réguliers
+def round_(f): return lambda P:f(P/np.maximum(np.linalg.norm(P,axis=1),1e-6)[:,None])
 @reg
 def bacterie():
-    b=B(); cx=.27; bend=lambda x:.16*((x-cx)**2)-.05
-    def body(r,L=.53,g=.055): return lambda P: np.linalg.norm(np.stack([P[:,0]-cx-np.clip(P[:,0]-cx,-L,L),P[:,1]-bend(P[:,0]),P[:,2]],1),axis=1)-r*(1+.05*np.cos((P[:,0]-cx)*4))+g*np.exp(-((P[:,0]-cx)/.075)**2)
-    wall=bump(body(.435),9,.012); b.sdf(wall,4,1900,60,core=True)
-    t=np.linspace(0,1,150); a=t*tau                                      # pelote claire
-    for sg in(-1,1): b.tube(np.stack([cx+sg*.31+.21*np.sin(a*5+.3),bend(cx+.3)+.19*np.sin(a*7+1),.19*np.cos(a*6)],1)[::2],.031,3,6)
+    b=B(); cx=.24; bend=lambda x:.13*((x-cx)**2)-.03; L=.5
+    def body(r): return lambda P: np.linalg.norm(np.stack([P[:,0]-cx-np.clip(P[:,0]-cx,-L,L),P[:,1]-bend(P[:,0]),P[:,2]],1),axis=1)-r
+    wall=body(.48); b.sdf(wall,4,3600,64,core=True)
+    # chromosome : anneau fermé de deux brins torsadés
+    n=176; u=np.linspace(0,1,n); a=u*tau; C=np.stack([.52*np.cos(a),.2*np.sin(a)*(1+.22*np.cos(2*a)),.12*np.sin(2*a)],1); C[:,0]+=cx; C[:,1]+=bend(C[:,0]); d=unit(np.gradient(np.concatenate([C[-2:-1],C,C[1:2]]),axis=0)[1:-1]); x=unit(np.cross(d,A(0,.25,1))); y=np.cross(d,x)
+    for k,m in((0,3),(1,2)): q=a*11+k*pi; b.tube(C+(x*np.cos(q)[:,None]+y*np.sin(q)[:,None])*.062,.036,m,8,tip=False)
     R=np.random.default_rng(4)
-    for k in range(34): x=R.uniform(-.68,.68); q=R.uniform(0,tau); r=.27*math.sqrt(max(0,1-max(0,abs(x)-.45)**2/.09)); b.ball((cx+x,bend(cx+x)+r*cos(q),r*sin(q)),R.uniform(.022,.045),[1,2,2][k%3],1)
-    for d in fib(64):                                                    # poils
-        s=A(cx+d[0]*.92,d[1]*.46,d[2]*.46); s[1]+=bend(s[0]); p=proj(wall,s[None],6)[0]; n=grad(wall,p[None])[0]
-        if p[0]<-.5: continue
-        l=.13+.06*R.random(); b.tube(spline([p-n*.02,p+n*l*.5,p+n*l+A(-.05,0,0)],5),taper(.0125,.5),0,5,rise(5))
+    for k,q in enumerate(fib(30)):                                       # ribosomes, sous la paroi
+        x=cx+q[0]*.78; r=.35*math.sqrt(max(0,1-max(0,abs(x-cx)-L)**2/.13)); c=unit(A(0,q[1],q[2])+1e-6); b.ball((x,bend(x)+c[1]*r,c[2]*r),.036,0,1); b.ball((x+.03,bend(x)+c[1]*r+.026,c[2]*r),.026,0,1)
+    for d in fib(112):                                                   # poils courts et réguliers
+        s=A(cx+d[0]*.95,d[1]*.48,d[2]*.48); s[1]+=bend(s[0]); p=proj(wall,s[None],6)[0]; n=grad(wall,p[None])[0]
+        if p[0]<-.62: continue
+        b.tube([p-n*.02,p+n*.05,p+n*.115],taper(.0155,.7),0,5,rise(2.5))
     for k in range(3):                                                   # flagelles
-        q=k*tau/3+.5; e=A(-1.12,.66*cos(q)+.12,.5*sin(q)); s=A(-.66,.1+.13*cos(q),.13*sin(q)); u=np.linspace(0,1,40); ax=s+(e-s)*u[:,None]; am=.12*np.minimum(1,u*3); f=u*tau*2.3+k*2
-        b.tube(ax+np.stack([0*u,np.cos(f)*am,np.sin(f)*am],1),lambda x:.034*(1-.45*x),2,7,lambda x:1+13*x); b.ball(s,.055,1,1)
-    b.r=.98; b.anc=(A(cx,.05,0),A(.75,.4,.4)); return b
+        q=k*tau/3+.5; s=A(-.66,.0+.2*cos(q),.2*sin(q)); s=proj(wall,s[None],6)[0]; n=grad(wall,s[None])[0]; e=A(-1.26,.72*cos(q)+.1,.5*sin(q)); u=np.linspace(0,1,64); ax=s+(e-s)*u[:,None]; ax[:,1]+=.1*np.sin(u*pi)*(1-k); am=.12*np.sin(np.minimum(1,u*2)*pi/2); f=u*tau*1.3+k*2.1
+        b.lathe([(.001,.075),(.05,.07),(.09,.04),(.095,.01),(.1,-.03)],3,12,frame(n),s); b.tube(ax+np.stack([0*u,np.cos(f)*am,np.sin(f)*am],1),lambda x:.05*(1-.55*x),2,10,lambda x:1+6*x)
+    b.r=.97; b.anc=(A(cx,.03,0),A(.75,.4,.4)); return b
 @reg
 def virus():
-    b=B(); r=.7; b.sdf(hull(IN,r,.02),1,900,56,core=True); seen={}; e=r/ (IN[0]@ICO[IF[0][0]]); n=5
-    ros=[(.0,.052),(.045,.05),(.078,.024),(.088,-.03)]; pen=[(.0,.115),(.075,.105),(.12,.05),(.135,-.03)]
-    for f in IF:
-        P=ICO[list(f)]*e; nf=unit(P.sum(0))
-        for i in range(n+1):
-            for j in range(n+1-i):
-                p=(P[0]*i+P[1]*j+P[2]*(n-i-j))/n; k=tuple(np.round(p,3)); z=(i==0)+(j==0)+(n-i-j==0)
-                seen.setdefault(k,[p,A(0,0,0),z]); seen[k][1]=seen[k][1]+nf
-    for p,nn,z in seen.values():
-        d=unit(nn)
-        if z>=2:
-            p=p*.965; b.lathe(pen,2,10,frame(d),p); q=p+d*.09; tg=unit(np.cross(d,A(.3,.8,.5))); u=np.linspace(0,1,7)[:,None]
-            b.tube(q+d*u*.25+tg*.03*np.sin(u*3),taper(.026,.75),3,6,rise(6)); b.ball(q+d*.285+tg*.004,.062,2,2,w=6)
-        else: b.lathe(ros,0 if z==1 else 1,7,frame(d),p*(.985 if z==1 else 1))
-    b.r=.93; b.anc=(A(0,0,0),A(1,1,1)); return b
+    b=B(); r=.66; S=fib(24); C=fib(250)
+    b.sdf(lambda P:np.linalg.norm(P,axis=1)-r-round_(cobbles(C,.085,.022))(P),1,6400,84,.8,core=True)
+    k3=[A(.082*cos(k*tau/3),.3,.082*sin(k*tau/3)) for k in range(3)]; o=B()
+    o.sdf(smin([cap((0,-.05,0),(0,.2,0),.075,.055),ell((0,.31,0),(.085,.1,.085))]+[ell(c,(.088,.115,.088)) for c in k3]+[ell(A(c[0]*.62,.215,c[2]*.62),(.06,.08,.06)) for c in k3],.06),2,380,44,box3=((-.24,-.1,-.24),(.24,.48,.24)),mats=[(half((0,1,0),.165),3),(half((0,-1,0),-.165),2)],w=lambda v:np.clip(v[:,1]*9,0,4))
+    for i,d in enumerate(S): b.inst(o,frame(d)@rotm((0,1,0),i*1.7),d*(r-.005),.9)
+    for i,d in enumerate(fib(96)):                                       # petites protéines entre les pointes
+        g=math.acos(min(1,(S@d).max()))
+        if g<.27: continue
+        F=frame(d)
+        if i%2: b.lathe([(.001,.085),(.045,.08),(.062,.05),(.04,.015),(.05,-.03)],3,9,F,d*(r+.012))
+        else:
+            for s in(-1,1): b.ball(d*(r+.02)+F@A(s*.04,0,0),.05,0,1)
+    b.r=.96; b.anc=(A(0,0,0),A(1,1,1)); return b
 @reg
 def retro():
-    b=B(); R=.87; f=lambda d:R*(1+.028*np.sin(d[:,0]*6+1)*np.sin(d[:,1]*7)*np.sin(d[:,2]*6+2)+.012*np.sin(d[:,0]*17)*np.sin(d[:,1]*15+1)*np.sin(d[:,2]*16)); nu,nv=54,30; a0,a1=pi*.5+.05,tau+.05-.12
-    # enveloppe ouverte d'un quart, vers la droite et l'avant
-    a=np.linspace(a0,a1,nu); v=np.linspace(.001,pi-.001,nv); D=np.stack([np.outer(np.sin(v),np.cos(a)),np.outer(np.cos(v),np.ones(nu)),np.outer(np.sin(v),np.sin(a))],-1); Q=D.reshape(-1,3); V=Q*f(Q)[:,None]
-    ix=np.arange(nu*nv).reshape(nv,nu); q0,q1,q2,q3=ix[:-1,:-1],ix[1:,:-1],ix[1:,1:],ix[:-1,1:]; T=np.concatenate([np.stack([q0,q1,q2],-1).reshape(-1,3),np.stack([q0,q2,q3],-1).reshape(-1,3)]); fn=np.cross(V[T[:,1]]-V[T[:,0]],V[T[:,2]]-V[T[:,0]]); N=np.zeros_like(V); [np.add.at(N,T[:,j],fn) for j in range(3)]; N*=np.sign((N*Q).sum(1))[:,None]; b.add(V,N,T,4,0,True)
-    for j in(0,nu-1): b.tube(V.reshape(nv,nu,3)[:,j],.036,0,8)          # lèvres de la coupe
-    for k in range(5):                                                   # bourrelet intérieur
-        y=-.62+k*.31; r=math.sqrt(R*R-y*y)*.955; b.tube(arc((0,y,0),r,a0,a1,30,'xz'),.03,1,6)
-    M=rotm((.4,0,1),.38)                                                 # cône et rubans
-    b.lathe([(.001,.56),(.12,.555),(.19,.5),(.2,.42),(.33,-.32),(.345,-.42),(.3,-.52),(.18,-.565),(.001,-.57)],2,14,M,(0,0,.02))
-    for y in np.linspace(-.38,.42,6):
-        rr=.2+(.42-y)/.74*.13+.012
-        for q in range(9): b.ball(M@A(rr*cos(q*tau/9+y*4),y,rr*sin(q*tau/9+y*4))+A(0,0,.02),.052,2,1 if q%9 else 1)
-    for s in(0,1):
-        u=np.linspace(0,1,46); q=u*tau*1.7+s*pi; rr=.5+.05*np.sin(u*20); b.ribbon((np.stack([rr*np.cos(q),(u-.5)*1.0,rr*np.sin(q)],1))@M.T,np.stack([np.cos(q),0*u,np.sin(q)],1)@M.T,.055,.016,[3,5][s])
-    for d in fib(19):                                                    # pointes en champignon
-        q=math.atan2(d[2],d[0])%tau
-        if q<a0+.12 or q>a1-.12: continue
-        p=d*f(d[None])[0]; x=unit(np.cross(d,A(.2,.5,.8))); y=np.cross(d,x); b.tube([p-d*.02,p+d*.08,p+d*.17],lambda u:.05-.018*sin(u*pi),3,8,rise(3))
-        for k in range(3): z=k*tau/3; o=x*cos(z)+y*sin(z); b.ball(p+d*.215+o*.058,.075,2,1,w=4)
-        b.ball(p+d*.27,.045,3,1,w=4)
-    b.r=.95; b.anc=(A(0,0,0),A(1,1,1)); b.cone=(a0,a1); return b
+    b=B(); R=.84; w=unit(A(.06,.33,.94)); hub=.76; ca=(R*R+1-hub*hub)/(2*R); C=fib(190)
+    out=lambda P:np.linalg.norm(P,axis=1)-R-round_(cobbles(C,.1,.014))(P); shell=lambda P:np.maximum(out(P),.73-np.linalg.norm(P,axis=1))
+    b.sdf(sub(shell,sph(w,hub),.03),1,7000,88,1.0,core=True,mats=[(lambda P:np.abs(np.linalg.norm(P,axis=1)-R),1),(lambda P:np.abs(np.linalg.norm(P,axis=1)-.735),0)])
+    F=frame(w); th=math.acos(min(1,(.785**2+1-hub*hub)/(2*.785))); q=np.linspace(0,tau,65); b.tube(np.stack([.785*sin(th)*np.cos(q),0*q+.785*cos(th),.785*sin(th)*np.sin(q)],1)@F.T,.06,3,9,tip=False)   # lèvre nette de la fenêtre
+    M=rotm((.25,0,1),.42); f=M.T@unit(A(.02,.12,1)); c0=cap((0,-.33,0),(0,.43,0),.31,.15)                     # capside en cône, ouverte devant
+    def cone(P): a=np.arctan2(P[:,2],P[:,0]); return c0(P)-.007*np.cos(P[:,1]*46)
+    g=sub(lambda P:np.maximum(cone(P),-(c0(P)+.06)),ell(f*.34+A(0,-.02,0),(.185,.43,.31)),.03)
+    b.sdf(moved(g,M,(0,-.01,.02)),2,6500,120,.72,mats=[(lambda P:np.abs(c0((P-A(0,-.01,.02))@M)),2),(lambda P:np.abs(c0((P-A(0,-.01,.02))@M)+.06),1)])
+    for s in(0,1): u=np.linspace(0,1,80); q=u*tau*2.6+s*pi; rr=.125-.05*u; b.tube(np.stack([rr*np.cos(q),-.42+u*.86,rr*np.sin(q)],1)@M.T+A(0,-.01,.02),.05,[5,3][s],9)   # les deux brins
+    for k,d in enumerate(fib(30)):                                       # pointes en champignon
+        if d@w>ca-.17: continue
+        p=d*(R+.0); X=frame(d)@rotm((0,1,0),k*1.3); b.lathe([(.085,-.02),(.054,.03),(.044,.1),(.052,.16)],3,12,X,p,w=2)
+        b.lathe([(.001,.3),(.05,.296),(.094,.276),(.122,.24),(.126,.2),(.1,.165),(.04,.15)],2,21,X,p,fold=lambda a,v:.12*np.cos(a*3),w=3)
+    b.r=1.0; b.anc=(A(0,0,0),A(1,1,1)); b.win=(w,ca-.12); return b
 @reg
 def spore():
-    b=B(); sc=A(.9,1.05,.9); C=fib(64); C=unit(C+.05*np.sin(C[:,[1,2,0]]*9))
+    b=B(); sc=A(.94,1.06,.94); C=fib(120); az=.16; N=[A(sin(az+s*.56),0,cos(az+s*.56)) for s in(-1,1)]; rg=ridges(C,.085,.055)
     def shell(P):
-        q=P/sc; l=np.linalg.norm(q,axis=1); d=q/np.maximum(l,1e-6)[:,None]; g=np.arccos(np.clip(d@C.T,-1,1)); rid=.105*(1-np.minimum(1,np.exp(-(g/.165)**2).sum(1)))
-        eq=.13*np.exp(-(d[:,1]/.075)**2); rid=rid*(1-np.exp(-(d[:,1]/.13)**2)); po=np.exp(-((d[:,1]-1)/.05)**2); return (l-.86-rid*(1-po)-eq+.09*po)*.8
-    w1=lambda P:np.maximum(-P[:,0],-P[:,2])   # quart retiré : x>0 et z>0
-    cut=lambda o:(lambda P:np.maximum(o-P[:,0],o-P[:,2]))
-    top=lambda P:np.maximum(cut(.0)(P),P[:,1]*0-1)
-    b.sdf(sub(shell,top,.02),1,6400,92,core=True)
-    b.sdf(sub(ell((0,0,0),(.70,.83,.70)),cut(.1),.02),3,700,48); b.sdf(sub(ell((0,0,0),(.60,.72,.60)),cut(.17),.02),2,700,48)
-    b.sdf(bump(ell((0,0,0),(.42,.5,.42)),13,.03),5,900,44)
-    for d in fib(22): b.ball(d*A(.43,.51,.43),.05,2,1)
-    b.r=1.0; b.anc=(A(0,0,0),A(1,1,1)); return b
+        q=P/sc; l=np.linalg.norm(q,axis=1); d=q/np.maximum(l,1e-6)[:,None]; return (l-.90-rg(d))*.85
+    cut=lambda o,y:(lambda P:np.maximum(np.maximum(o-P@N[0],o-P@N[1]),y-P[:,1]))
+    b.sdf(sub(shell,cut(.0,-.42),.02),1,15000,128,core=True,mats=[(lambda P:np.abs(shell(P)),1),(lambda P:np.abs(cut(.0,-.42)(P)),0)])
+    b.sdf(sub(ell((0,0,0),(.735,.84,.735)),cut(.10,-.33),.02),3,1700,72,.95)
+    b.sdf(sub(ell((0,0,0),(.595,.69,.595)),cut(.19,-.24),.02),6,1200,64,.8)
+    b.sdf(sub(ell((0,0,0),(.545,.635,.545)),cut(.215,-.215),.02),2,1300,64,.8)
+    b.sdf(ell((0,0,0),(.385,.45,.385)),5,1100,46,.6)
+    u=np.linspace(0,1,150); q=u*tau*8; h=np.cos(u*pi*.94+.09); r=np.sqrt(1-h*h); b.tube(np.stack([.405*r*np.cos(q),.47*h,.405*r*np.sin(q)],1),.036,3,8)   # ADN enroulé sur le cœur
+    b.r=1.02; b.anc=(A(0,0,0),A(1,1,1)); b.win=(unit(A(sin(az),.15,cos(az))),.42); return b
 @reg
 def prion():
-    b=B(); n=9
-    for l in range(n):
-        a=l*math.radians(13)-.9; y=-1.0+l*.192; M=rotm((0,1,0),a); m=1 if l%2 else 0
-        for s,z in((1,-.23),(-1,.23)):
-            u=np.linspace(-1,1,15); p=np.stack([s*u*.62,y+.018*np.sin(u*5),z+.02*np.cos(u*4)],1); hd=lambda q:(.12 if q<.66 else .25*(1-(q-.66)/.34)+.006); b.ribbon(p@M.T,(0,1,0),hd,.043,m if s>0 else 2 if l%2 else 1)
-        lp=spline([(.62,y,-.23),(.8,y+.02,-.14),(.84,y+.03,.05),(.72,y+.02,.21),(.6,y,.23)],10); b.tube(lp@M.T,.034,3,6)
-        if l<n-1: M2=rotm((0,1,0),a+math.radians(13)); b.tube(spline([M@A(-.62,y,.23),M@A(-.84,y+.05,.1),M2@A(-.84,y+.14,-.1),M2@A(-.62,y+.192,-.23)],9),.034,3,6)
-    a=(n-1)*math.radians(13)-.9; M=rotm((0,1,0),a); c=A(.12,.86,.0)       # boule qui se déplie
-    u=np.linspace(0,1,120); q=u*tau*6; h=np.cos(u*pi*.98+.03); r=.27*np.sqrt(1-h*h)+.03; coil=np.stack([r*np.cos(q),h*.27,r*np.sin(q)],1)+c+A(0,.06,0)
-    b.ball(c+A(0,.06,0),.225,2,2); b.tube(coil,.056,1,7,lambda x:2*(1-x)); b.tube(spline([coil[-1],c+A(-.3,-.22,.1),M@A(-.62,.6,.15),M@A(-.62,.55,.2)],14),.05,3,7)
-    b.r=1.02; b.anc=(A(0,-.15,0),A(1,1,1)); return b
+    b=B(); loop=lambda K,n=22:b.tube(spline(K,n),.05,3,9)
+    def helix_(p,q,turns,r=.21,ph=0,m=1):                                # hélice en large ruban, deux tons
+        p,q=A(*p),A(*q); F=frame(q-p); l=np.linalg.norm(q-p); r=r*1.06; u=np.linspace(0,1,int(turns*22)); a=ph+u*tau*turns; n_=np.stack([np.cos(a),0*u,np.sin(a)],1); P=n_*r; P[:,1]=u*l; X=P@F.T+p; e=lambda v:.125*min(1,.25+v*9,.25+(1-v)*9)
+        b.ribbon(X,n_@F.T,e,.034,m,0,back=0); return X
+    def arrow(x,y0,y1,k):
+        M=rotm((1,0,0),(k-1.5)*.1); u=np.linspace(0,1,40); y=y0+(y1-y0)*u; X=np.stack([x+0*u,y,.03*np.sin(u*pi)],1)@M.T; hd=lambda v:(.098 if v<.7 else .178*(1-(v-.7)/.3)+.01); b.ribbon(X,A(0,0,1)@M.T,hd,.05,2); return X
+    a=[arrow(-.45+k*.3,*((-.62,.52) if k%2==0 else (.52,-.62)),k) for k in range(4)]
+    h1=helix_((.62,1.0,-.12),(-.5,.98,-.12),4.0); h2=helix_((-.97,.6,.0),(-.92,-.78,.1),4.6,ph=.6); h3=helix_((.94,-.72,.1),(.98,.62,-.05),4.6,ph=2.)
+    E=lambda X,i:(X[0],unit(X[0]-X[1])) if i==0 else (X[-1],unit(X[-1]-X[-2]))
+    b.core=[(v,t-o) for v,t,o in zip(b.V,b.T,np.cumsum([0]+[len(v) for v in b.V[:-1]]))]   # les marques se posent sur les rubans, pas sur les boucles
+    def link(X,i,Y,j,*mid,s=.16): p,d=E(X,i); q,e=E(Y,j); loop([p-d*.03,p+d*s,*[A(*m) for m in mid],q+e*s,q-e*.03])
+    link(h1,1,h2,0,(-.86,.98,.05),s=.07); link(h2,1,a[0],0,(-.62,-1.0,.12),s=.1)
+    for i in range(3): link(a[i],1,a[i+1],0,s=.13)
+    link(a[3],1,h3,0,(.62,-.98,.12),s=.1)
+    p,d=E(h1,0); loop([p-d*.02,p+d*.1,p+A(.32,.08,.12),p+A(.4,-.08,.2)]); b.ball(p+A(.4,-.08,.2),.085,5,2)
+    p,d=E(h3,1); loop([p-d*.02,p+d*.08,p+A(.12,.14,.2),p+A(.04,.3,.28)]); b.ball(p+A(.04,.3,.28),.085,5,2)
+    b.r=1.0; b.anc=(A(0,-.02,0),A(1,1,.6)); return b
 @reg
 def phage():
-    b=B(); c=A(0,.62,0); st=A(1,1.3,1); r=.43; M=rotm((0,0,1),math.atan2(1,G5)); Ic=ICO@M.T; Nn=IN@M.T; f0=hull(Nn,r*.98,.012); f=lambda P:f0((P-c)/st); b.sdf(f,4,1100,52,core=True,box3=((-.75,-.2,-.75),(.75,1.32,.75)))
-    e=r/(IN[0]@ICO[IF[0][0]]); V=Ic*e*st*.985+c; ed={tuple(sorted(x)) for g in IF for x in((g[0],g[1]),(g[1],g[2]),(g[0],g[2]))}
-    for i,j in ed: b.tube([V[i],(V[i]+V[j])/2,V[j]],.032,1,6)
-    for v in V: b.ball(v,.062,2,2)
-    u=np.linspace(0,1,170); q=u*tau*9; h=np.cos(u*pi); rr=.33*np.sqrt(np.maximum(0,1-h**4))*(.86+.14*np.cos(u*60)); b.tube(np.stack([rr*np.cos(q),h*.4,rr*np.sin(q)],1)+c,.034,3,6); b.ball(c,.17,5,2,(1,1.6,1))
-    b.lathe([(.001,.13),(.1,.13),(.13,.1),(.25,.075),(.27,.04),(.25,.005),(.12,-.02),(.001,-.02)],3,18)
-    pr=[]; 
-    for k in range(9): y=-.02-k*.068; pr+=[(.115,y),(.165,y-.014),(.178,y-.034),(.165,y-.054),(.115,y-.066)]
-    b.lathe([(.001,-.0)]+pr+[(.001,-.64)],2,16)
-    hx=unit(np.array([(cos(k*tau/6+pi/6),0,sin(k*tau/6+pi/6)) for k in range(6)]+[(0,1,0),(0,-1,0)])); b.sdf(moved(hull(hx,[.27]*6+[.06]*2,.012),t=(0,-.68,0)),1,300,40,box3=((-.42,-.85,-.42),(.42,-.5,.42)))
+    b=B(); c=A(0,.53,0); st=A(1,1.2,1); r=.47; M=rotm((0,0,1),math.atan2(1,G5)); M=rotm((0,1,0),.35)@M; Ic=ICO@M.T; e=r/(IN[0]@ICO[IF[0][0]]); V=Ic*e*st+c; ed=set(); n=5; look=unit(A(.0,.12,1))
+    for g in IF:                                                         # facettes pleines, celles de devant en verre
+        T=V[list(g)]; m0=T.mean(0); T=m0+(T-m0)*.985; nf=unit(np.cross(T[1]-T[0],T[2]-T[0])); nf=nf*np.sign(nf@(m0-c)); I={}; vv=[]; tt=[]; glass=nf@look>.63
+        for i in range(n+1):
+            for j in range(n+1-i): I[i,j]=len(vv); w=A(i,j,n-i-j)/n; vv.append(T[0]*w[0]+T[1]*w[1]+T[2]*w[2]+nf*.05*27*w[0]*w[1]*w[2]*.6)
+        for i in range(n):
+            for j in range(n-i):
+                tt.append((I[i,j],I[i+1,j],I[i,j+1]))
+                if i+j<n-1: tt.append((I[i+1,j],I[i+1,j+1],I[i,j+1]))
+        vv=np.array(vv); b.add(vv,[nf]*len(vv)+(vv-m0)*.55,tt,4 if glass else 1,0,True)
+        for x in((g[0],g[1]),(g[1],g[2]),(g[0],g[2])): ed.add(tuple(sorted(x)))
+    for i,j in ed: b.tube([V[i],(V[i]+V[j])/2,V[j]],.036,2,8)
+    for v in V: b.ball(v,.068,2,2)
+    u=np.linspace(0,1,230); q=u*tau*8; h=np.cos(u*pi*.96+.06); rr=.33*np.sqrt(np.maximum(0,1-np.abs(h)**3)); b.tube(np.stack([rr*np.cos(q),h*.4,rr*np.sin(q)],1)+c,.043,5,8); b.ball(c,.24,6,2,(1,1.5,1))   # ADN bobiné
+    b.lathe([(.001,-.03),(.13,-.03),(.17,-.05),(.3,-.075),(.33,-.11),(.3,-.145),(.16,-.165),(.001,-.17)],3,22)
+    pr=[]
+    for k in range(7): y=-.17-k*.078; pr+=[(.15,y),(.205,y-.012),(.222,y-.036),(.205,y-.06),(.15,y-.072)]
+    b.lathe([(.001,-.16)]+pr+[(.001,-.72)],2,20)
+    hx=unit(np.array([(cos(k*tau/6+pi/6),0,sin(k*tau/6+pi/6)) for k in range(6)]+[(0,1,0),(0,-1,0)])); b.sdf(moved(hull(hx,[.33]*6+[.07]*2,.014),t=(0,-.77,0)),1,420,46,box3=((-.46,-.95,-.46),(.46,-.6,.46)))
     for k in range(6):
-        a=k*tau/6; x,z=cos(a),sin(a); L=lambda r,y:A(x*r,y,z*r); b.tube(spline([L(.2,-.68),L(.5,-.36),L(.78,-.12)],9),lambda u:.058-.012*u,0,8,rise(1)); b.ball(L(.79,-.11),.082,2,2,w=1); b.tube(spline([L(.8,-.12),L(.93,-.5),L(1.0,-1.02)],9),lambda u:.05-.018*u,0,8,1); b.ball(L(1.0,-1.04),.06,2,1,(1.35,.6,1.35),w=1)
-        a+=tau/12; x,z=cos(a),sin(a); b.tube([L(.15,-.72),L(.17,-.86),L(.17,-.95)],taper(.032,.2),3,6)
+        a=k*tau/6+.18; x,z=cos(a),sin(a); K=lambda r,y:A(x*r,y,z*r); b.tube(spline([K(.26,-.77),K(.5,-.46),K(.78,-.2)],11),lambda u:.074-.008*u,0,10,rise(.6)); b.ball(K(.79,-.19),.105,2,2,w=1); b.tube(spline([K(.8,-.2),K(.93,-.6),K(.99,-1.08)],11),lambda u:.068-.024*u,0,10,1); b.ball(K(1.0,-1.12),.085,2,2,(1.35,.6,1.35),w=1)
+        a+=tau/12; x,z=cos(a),sin(a); b.tube([K(.2,-.82),K(.22,-.94),K(.21,-1.04)],taper(.045,.2),3,7)
     b.r=1.08; b.anc=(c,A(1,1.2,1)); return b
 
 # ---------- marques de mutation : posées sur le corps, base en y=0
@@ -276,7 +286,7 @@ def m_epine():
 @reg
 def m_cils():
     b=B(); b.sdf(ell((0,-.03,0),(.4,.12,.4)),1,120,24,.6)
-    for k in range(9): q=k*2.4; r=.09*math.sqrt(k)*1.2; x,z=r*cos(q),r*sin(q); b.tube(spline([(x,0,z),(x*1.5,.45,z*1.5),(x*2.3+.1,.95-.02*k,z*2.3)],6),taper(.045,.45),3,5,rise(13))
+    for k in range(8): q=k*2.4; r=.1*math.sqrt(k)*1.2; x,z=r*cos(q),r*sin(q); b.tube(spline([(x,0,z),(x*1.5,.34,z*1.5),(x*2.2+.08,.68-.02*k,z*2.2)],6),taper(.062,.6),3,7,rise(10)); b.ball((x*2.2+.08,.7-.02*k,z*2.2),.07,2,1,w=10)
     return b
 @reg
 def m_goutte():
@@ -285,10 +295,10 @@ def m_goutte():
     b.ball((0,.24,0),.17,5,1); return b
 @reg
 def m_voile():
-    b=B(); nu,nv=22,6
-    a=np.linspace(-1.25,1.25,nu); V=[];
-    for j in range(nv): v=j/(nv-1); r=.12+v*.95*(1+.07*np.cos(a*10)); V.append(np.stack([np.sin(a)*r,np.cos(a)*r-.08,.13*v*np.sin(a*9)],1))
-    V=np.concatenate(V); ix=np.arange(nu*nv).reshape(nv,nu); q=[ix[:-1,:-1],ix[1:,:-1],ix[1:,1:],ix[:-1,1:]]; T=np.concatenate([np.stack([q[0],q[1],q[2]],-1).reshape(-1,3),np.stack([q[0],q[2],q[3]],-1).reshape(-1,3)]); fn=np.cross(V[T[:,1]]-V[T[:,0]],V[T[:,2]]-V[T[:,0]]); N=np.zeros_like(V); [np.add.at(N,T[:,j],fn) for j in range(3)]; w=np.repeat(np.linspace(0,7,nv),nu); b.add(V,N,T,1,w); b.add(V-unit(N)*.02,-N,T,1,w); b.tube(V.reshape(nv,nu,3)[-1],.035,3,5,7); return b
+    b=B(); nu,nv=66,6
+    a=np.linspace(-1.1,1.1,nu); V=[];
+    for j in range(nv): v=j/(nv-1); r=.12+v*.74*(1+.06*np.cos(a*11)); V.append(np.stack([np.sin(a)*r,np.cos(a)*r-.08,.1*v*np.sin(a*8)],1))
+    V=np.concatenate(V); ix=np.arange(nu*nv).reshape(nv,nu); q=[ix[:-1,:-1],ix[1:,:-1],ix[1:,1:],ix[:-1,1:]]; T=np.concatenate([np.stack([q[0],q[1],q[2]],-1).reshape(-1,3),np.stack([q[0],q[2],q[3]],-1).reshape(-1,3)]); fn=np.cross(V[T[:,1]]-V[T[:,0]],V[T[:,2]]-V[T[:,0]]); N=np.zeros_like(V); [np.add.at(N,T[:,j],fn) for j in range(3)]; w=np.repeat(np.linspace(0,7,nv),nu); b.add(V,N,T,1,w); b.add(V-unit(N)*.02,-N,T,1,w); b.tube(V.reshape(nv,nu,3)[-1],.03,3,6,7); return b
 @reg
 def m_bulbe():
     b=B(); b.sdf(smin([cap((0,-.1,0),(0,.3,0),.17,.1),sph((0,.62,0),.36)],.14),4,260,34,1.1)
@@ -634,8 +644,7 @@ def finish(name,b):
         c,sc=b.anc; b.core=b.core or [(v,t-o) for v,t,o in zip(b.V,b.T,np.cumsum([0]+[len(v) for v in b.V[:-1]]))]; vv=np.concatenate([x[0] for x in b.core])*k; off=np.cumsum([0]+[len(x[0]) for x in b.core[:-1]]); tr=BVHTree.FromPolygons(vv.tolist(),np.concatenate([x[1]+o for x,o in zip(b.core,off)]).tolist()); L=[]
         for d in fib(34):
             o=c*k+d*sc*2.4; h=tr.ray_cast(Vector(o),Vector(unit(c*k-o)))
-            if name=='retro' and h[0] and not b.cone[0]+.3<math.atan2(d[2],d[0])%tau<b.cone[1]-.3: continue
-            if name=='spore' and d[0]>-.05 and d[2]>-.05: continue
+            if b.win and d@b.win[0]>b.win[1]: continue
             if name=='phage' and d[1]<-.45: continue
             if h[0]: n=np.array(h[1]); n=n*(1 if n@d>0 else -1); L.append([round(float(x),3) for x in(*h[0],*unit(n*.6+d*.4))])
         # ordre : chaque point le plus loin des précédents, en commençant devant en haut
@@ -652,6 +661,11 @@ for i,c in enumerate(COL):
     if i==4: p.inputs['Alpha'].default_value=.32
     if i==5: p.inputs['Emission Color'].default_value=(*c,1); p.inputs['Emission Strength'].default_value=1.6
     mats.append(m)
+def nettoie(f):   # le dépôt est public : effacer les chemins personnels que Blender écrit dans le fichier
+    import re
+    try: import zstandard as z; lit=lambda d:z.ZstdDecompressor().stream_reader(d,read_across_frames=True).read(); ecrit=lambda d:z.ZstdCompressor(level=9).compress(d)
+    except ImportError: from compression import zstd as z; lit=z.decompress; ecrit=lambda d:z.compress(d,9)
+    d=re.sub(rb'[A-Za-z]:[\\\\/]Users[\\\\/][^\x00]*',lambda m:b'\0'*len(m[0]),lit(open(f,'rb').read())); open(f,'wb').write(ecrit(d))
 tot=0; objs=[]
 for name,f in O.items():
     if only and name not in only: continue
@@ -665,5 +679,5 @@ if not only:   # planche de contrôle
     cam=bpy.data.objects.new('Cam',bpy.data.cameras.new('Cam')); sc.collection.objects.link(cam); cam.data.type='ORTHO'; cam.data.ortho_scale=n*2.6; cam.location=((n-1)*1.3,-((len(objs)-1)//n)*1.3,20); sc.camera=cam
     for nm,rot,e in[('Cle',(-.6,-.5,0),3.5),('Contre',(.9,.7,0),1.5)]: l=bpy.data.lights.new(nm,'SUN'); l.energy=e; q=bpy.data.objects.new(nm,l); q.rotation_euler=rot; sc.collection.objects.link(q)
     w=bpy.data.worlds.new('W'); sc.world=w; w.use_nodes=True; bg=next(x for x in w.node_tree.nodes if x.type=='BACKGROUND'); bg.inputs[0].default_value=(.03,.06,.055,1); bg.inputs[1].default_value=1.5
-    sc.render.engine='BLENDER_EEVEE'; sc.render.resolution_x=1800; sc.render.resolution_y=round(1800*math.ceil(len(objs)/n)/n); sc.render.filepath=root+'/build/planche.png'
-    bpy.context.preferences.filepaths.save_version=0; bpy.ops.wm.save_as_mainfile(filepath=root+'/blender/molecules.blend',compress=True); bpy.ops.render.render(write_still=True)
+    sc.render.engine='BLENDER_EEVEE'; sc.render.resolution_x=1800; sc.render.resolution_y=round(1800*math.ceil(len(objs)/n)/n); sc.render.filepath=root+'/build/planche.png'; sc.render.use_stamp_filename=False   # pas de chemin personnel dans l'image
+    bpy.context.preferences.filepaths.save_version=0; bpy.ops.wm.save_as_mainfile(filepath=root+'/blender/molecules.blend',compress=True); nettoie(root+'/blender/molecules.blend'); bpy.ops.render.render(write_still=True)

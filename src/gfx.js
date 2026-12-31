@@ -11,8 +11,8 @@ q+=a*.13*vec3(sin(t*2.1+q.y*5.+q.z*3.),sin(t*2.7+q.x*6.+q.z*4.),sin(t*2.3+q.x*5.
 float b=sin(t*1.5)*.02*cell;q*=vec3(1.+b,1.-b*.7,1.+b);q+=L*cell*.009*sin(t*1.9+dot(q,vec3(4.,3.,5.)));
 if(ed.x==3.)q.x+=ed.y*.09*sign(sin(q.y*9.+floor(t*17.)*2.));
 O=q;N=R*L;P=N*E+R*q*K+T;ao=n.w;
-co=M<4?C[M]*C[M]:M==4?mix(C[1]*C[1],C[0]*C[0],.12):M==5?mix(C[2]*C[2],vec3(1.,.95,.8),.35):M==6?C[1]*C[1]*.10+.006:mix(C[1]*C[1],C[2]*C[2],.45);
-co=max(vec3(0.),mix(vec3(dot(co,vec3(.3,.55,.15))),co,1.28));
+co=M<4?C[M]*C[M]:M==4?mix(C[1]*C[1],C[0]*C[0],.12):M==5?mix(C[2]*C[2],vec3(1.,.95,.8),.2):M==6?C[1]*C[1]*.10+.006:mix(C[1]*C[1],C[2]*C[2],.45);
+co=max(vec3(0.),mix(vec3(dot(co,vec3(.3,.55,.15))),co,1.32));
 m=vec4(M==4,M==5,M==7,M==6);float z=cam-P.z;gl_Position=vec4(P.x*V.x+V.z*z,P.y*V.y+V.w*z,(-P.z*.2)*z/cam,z);}`;
 const FS=`#version 300 es
 precision highp float;in vec3 N,P,O,co;in vec4 m;in float ao;uniform mat3 R;uniform vec3 C[4];uniform float E,cam,t,cell,pas;uniform vec2 ed;out vec4 o;
@@ -28,20 +28,20 @@ void main(){if(E>0.){o=vec4(.81,.12,.19,1.);return;}
 vec3 n=normalize(N),e=normalize(vec3(0.,0.,cam)-P),c=co;bool bk=!gl_FrontFacing;if(bk)n=-n;
 float me=step(.5,m.x),lu=smoothstep(.4,.6,m.y),mt=smoothstep(.4,.6,m.z);if(ed.x==4.){mt=1.-lu;c=mix(vec3(.95,.52,.07),vec3(1.,.72,.22),dot(co,vec3(.33)));}
 vec4 a=nd(O*5.5),b=nd(O*17.);float g=(a.x-.5)*.7+(b.x-.5)*.3,k=mix(.55,1.,cell);
-if(ed.x==1.){vec3 f=normalize(floor(n*2.6+.5)+.001);n=normalize(mix(n,f,.65));}else n=normalize(n-R*(a.yzw*.13+b.yzw*.10)*k*(1.-lu)*(1.-.7*me));
-float nv=clamp(dot(n,e),0.,1.),fr=pow(1.-nv,2.5),A=mix(ao*ao,1.,me);c*=1.+g*.45*k;vec3 sat=c*c/(dot(c,vec3(.33))+.05);
+if(ed.x==1.){vec3 f=normalize(floor(n*2.6+.5)+.001);n=normalize(mix(n,f,.65));}else n=normalize(n-R*(a.yzw*.055+b.yzw*.022)*k*(1.-lu)*(1.-.7*me));
+float nv=clamp(dot(n,e),0.,1.),fr=pow(1.-nv,2.5),A=mix(ao*ao,1.,me);c*=1.+g*.2*k;vec3 sat=c*c/(dot(c,vec3(.33))+.05);
 vec3 l=normalize(vec3(-.5,.72,.62));float d=dot(n,l),w=clamp((d+.45)/1.45,0.,1.);
 // matière : cœur sombre et saturé, bord clair, lumière qui traverse
-vec3 q=c*(.20+1.32*w*w)*mix(vec3(1.),mix(sat*1.1+.08,vec3(1.),.45),1.-w);
+float w2=w*w*(3.-2.*w);vec3 q=c*(.17+1.22*w2)*mix(vec3(1.),mix(sat*1.25+.06,vec3(1.),.35),1.-w);
 q=mix(q,q*mix(vec3(.62),sat+.25,.4),nv*nv*cell*.75);
-q+=sat*.32*pow(clamp(dot(e,-normalize(l+n*.35))*.5+.62,0.,1.),3.)*(1.-nv);
+q+=sat*.42*pow(clamp(dot(e,-normalize(l+n*.35))*.5+.62,0.,1.),3.)*(1.-nv);
 q*=mix(mix(sat*.35,vec3(.10),.5),vec3(1.),A);
-q+=(c*1.05+.10)*fr*(.35+.65*A)*mix(.55,1.25,cell);
-q+=(1.-c)*vec3(.55,.75,1.)*.42*pow(clamp(dot(n,normalize(vec3(.75,-.55,.05))),0.,1.),2.)*fr*2.*A;
+q+=(sat*.75+c*.55+.05)*fr*(.30+.70*A)*mix(.6,1.2,cell);
+q+=(1.-c*.6)*vec3(.42,.72,1.)*.62*pow(clamp(dot(n,normalize(vec3(.75,-.55,.05))),0.,1.),2.)*fr*2.*A;
 vec3 r=reflect(-e,n),s=env(r);float F=.045+.75*pow(1.-nv,5.);
 q=mix(q,c*(s*2.1+.16+.75*w*w)+fr*c,mt*.92);q+=s*mix(F*3.2,.12,mt)*mix(.35,1.,A)*(1.-lu*.7);
-q+=vec3(1.,.98,.95)*.55*pow(max(dot(n,normalize(l+e)),0.),90.)*A;
-float pu=.5+.5*sin(t*2.2);q=mix(q,c*(1.05+.35*pu*cell)+.35*c*nv+vec3(.30,.22,.1)*nv*nv,lu);
+float hl=max(dot(n,normalize(l+e)),0.);q+=(vec3(1.,.98,.95)*.62*smoothstep(.35,.75,pow(hl,150.))+(c*.5+.12)*.34*pow(hl,14.))*A*(1.-lu);
+float pu=.5+.5*sin(t*2.2);q=mix(q,c*(.92+.28*pu*cell)+.42*c*nv+vec3(.22,.15,.05)*nv*nv,lu);
 float al=1.;
 if(me>.5){if(pas<.5){q=c*mix(.26,.75,fr)*(.6+.6*w)+sat*.14;}else{al=clamp(.17+.75*fr+.10*g+dot(s,vec3(.33))*.30,0.,.96);q=c*(.30+.55*w)+(c*1.1+.18)*fr*1.15+s*(.22+F*2.);}}
 q*=mix(.62,1.,smoothstep(-1.5,.7,P.z));
@@ -87,7 +87,7 @@ class Gfx{
  // microbe avec ses marques de mutation : fx.vis = ['epine', ...], la plus récente en dernier et la plus grosse ; six au plus
  microbe(id,view,R,T,K,cols,fx={}){const f={...fx,cell:1};this.draw(id,view,R,T,K,cols,fx.glow||0,f);const a=data(id).meta.a;if(!a||!fx.vis)return;const v=fx.vis.slice(-6),d=Math.floor(a.length/3);
   v.forEach((k,i)=>{if(!MESHES['m_'+k])return;const s=fx.vis.length-v.length+i;for(let j=0;j<3;j++){const q=a[(s%6%d+j*d)%a.length],y=[q[3],q[4],q[5]],h=Math.abs(y[1])>.9?[1,0,0]:[0,1,0];let x=[y[1]*h[2]-y[2]*h[1],y[2]*h[0]-y[0]*h[2],y[0]*h[1]-y[1]*h[0]];const l=Math.hypot(...x);x=x.map(c=>c/l);
-   const z=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],w=app(R,q);this.draw('m_'+k,view,mulm(R,[...x,...y,...z]),[T[0]+w[0]*K,T[1]+w[1]*K,T[2]+w[2]*K],K*(id==='phage'?.62:1)*(i===v.length-1?.58:.46)*(1-.16*j),cols,0,k==='dore'?{...f,cell:0,ed:'doree'}:{...f,cell:0})}})}
+   const z=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],w=app(R,q);this.draw('m_'+k,view,mulm(R,[...x,...y,...z]),[T[0]+w[0]*K,T[1]+w[1]*K,T[2]+w[2]*K],K*(id==='phage'?.62:1)*(i===v.length-1?.5:.4)*(1-.16*j),cols,0,k==='dore'?{...f,cell:0,ed:'doree'}:{...f,cell:0})}})}
 }
 const rot=(yaw,pit,rol=0)=>{const a=Math.cos(yaw),b=Math.sin(yaw),c=Math.cos(pit),d=Math.sin(pit),e=Math.cos(rol),f=Math.sin(rol);// Rx(pit)*Ry(yaw)*Rz(rol), colonnes
  const y=[[a,0,b],[d*b,c,-d*a],[-c*b,d,c*a]],m=y.map(r=>[r[0]*e+r[1]*f,-r[0]*f+r[1]*e,r[2]]);return[m[0][0],m[1][0],m[2][0],m[0][1],m[1][1],m[2][1],m[0][2],m[1][2],m[2][2]]};

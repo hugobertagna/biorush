@@ -99,7 +99,7 @@ Avant chaque mois, le labo affiche une prévision à côté de l’objectif. Le 
 - **De justesse :** entre 0,8 et 1,25 fois l’objectif. Tes actions et tes bulles décident.
 - **Insuffisant :** il faut changer quelque chose. Le jeu écrit « Remède proche » ou « Elle va s’éteindre » si le problème vient de là.
 
-Si l’objectif peut être atteint avant le remède, le labo te dit vers quel jour encaisser. Quand tu es en bonne voie, il indique le palier que la prévision atteint déjà, ou le défi à viser.
+Si l’objectif peut être atteint avant le remède, le labo te dit vers quel jour encaisser. Quand tu es en avance, il te dit s’il vaut la peine de continuer après l’objectif, ou quel défi viser.
 
 Une phrase indique ce qui manque, par exemple « Il manque surtout du Voyage. ». Quand tu choisis ton point de départ, la prévision se recalcule pour ce lieu. En boutique et sur les mutations, chaque choix donne sa raison en quelques mots. Les deux premiers mois, son effet estimé sur les nouvelles infections s’affiche aussi, comme « Prévision ×2,3 ». Ensuite, il apparaît au survol.
 
@@ -283,11 +283,11 @@ Des bulles apparaissent sur le globe pendant le mois. Clique dessus, ou appuie s
 | Jaune | +1 pièce |
 | Bleue | Le remède recule de 1 point |
 
-### Les paliers et l’encaissement
+### Les bonus et l’encaissement
 
-Après l’objectif viennent trois paliers, qui rapportent 1, 3 puis 6 pièces : ×2, ×5 et ×12 l’objectif jusqu’en mars, puis ×1,15, ×1,4 et ×1,8.
+Après l’objectif viennent trois bonus, qui rapportent 1, 3 puis 6 pièces : ×2, ×5 et ×12 l’objectif jusqu’en mars, puis ×1,15, ×1,4 et ×1,8.
 
-Dès que l’objectif est atteint, et jusqu’à trois jours de la fin, un bouton jaune propose d’encaisser : le mois s’arrête tout de suite et rapporte 1 pièce. S’il y a un défi, le bouton attend que tu le réussisses, ou le 10e jour. Si tu continues, tu peux passer d’autres paliers, mais le remède avance 1,5 fois plus vite. Si le remède risque d’être prêt avant la fin du mois, le bouton bat et le nombre de jours s’affiche dessous.
+Dès que l’objectif est atteint, et jusqu’à trois jours de la fin, un bouton jaune propose d’encaisser : le mois s’arrête tout de suite et rapporte 1 pièce. S’il y a un défi, le bouton attend que tu le réussisses, ou le 10e jour. Si tu continues, tu peux gagner d’autres bonus, mais le remède avance 1,5 fois plus vite. Si le remède risque d’être prêt avant la fin du mois, le bouton bat et le nombre de jours s’affiche dessous.
 
 ## 8. Remède, alerte et panique
 
@@ -334,7 +334,7 @@ Le nom suit une règle fixe : un préfixe, ta racine, un suffixe, puis la lettr
 Un mois réussi rapporte :
 
 - 4 pièces, plus 3 lors d’un mois spécial ;
-- 1, 3 puis 6 pièces pour les paliers franchis, 1 par bulle jaune et 1 si tu encaisses ;
+- 1, 3 puis 6 pièces quand tu dépasses l’objectif, 1 par bulle jaune et 1 si tu encaisses ;
 - 4 pièces si tu réussis le défi ;
 - 1 pièce par action non utilisée ;
 - quelques pièces selon le nombre de morts ;
@@ -450,15 +450,15 @@ Une seed est un code qui fixe tout le hasard d’une partie : noyaux proposés,
 
 ### L’année de départ
 
-Au début d’une partie, le jeu tire une année au sort. Tu peux la garder, relancer le tirage ou choisir une époque. Elles vont de la plus facile à la plus difficile.
+Pour ta toute première partie, le jeu propose l’époque la plus facile. Ensuite, il tire une année au sort. Tu peux la garder, relancer le tirage ou choisir une époque. Elles vont de la plus facile à la plus difficile.
 
 | Époque | Difficulté | Laboratoires | Combos |
 | --- | --- | --- | --- |
-| 1900 à 1929 | Très facile | remède à 35 % de sa vitesse | × 2,4 |
-| 1930 à 1959 | Facile | 45 % | × 2,05 |
-| 1960 à 1989 | Moyen | 55 % | × 1,8 |
-| 1990 à 2019 | Difficile | 69 % | × 1,5 |
-| 2020 à 2029 | Très difficile | 80 % | × 1,34 |
+| 1900 à 1929 | Très facile | remède à 33 % de sa vitesse | × 2,6 |
+| 1930 à 1959 | Facile | 41 % | × 2,35 |
+| 1960 à 1989 | Moyen | 49 % | × 2,1 |
+| 1990 à 2019 | Difficile | 60 % | × 1,8 |
+| 2020 à 2029 | Très difficile | 74 % | × 1,52 |
 | 2400 à 2499 | Presque impossible | 95 % | × 1,2 |
 
 - La population suit l’année. À partir d’avril, les objectifs suivent la population.
@@ -482,9 +482,9 @@ Sur l’écran de départ, « Une autre planète » propose trois mondes invent�
 
 | Planète | Habitants | Difficulté | Bon joueur : planète finie |
 | --- | --- | --- | --- |
-| 1 | 16,6 milliards | Moyen | 88 % |
-| 2 | 33,2 milliards | Difficile | 68 % |
-| 3 | 66,4 milliards | Très difficile | 60 % |
+| 1 | 16,6 milliards | Moyen | 100 % |
+| 2 | 33,2 milliards | Difficile | 83 % |
+| 3 | 66,4 milliards | Très difficile | 83 % |
 
 La quatrième planète est tirée au hasard, type et population compris. Sa seed finit par `/P4`.
 
@@ -532,11 +532,13 @@ Avec la même seed et les mêmes choix, le résultat est identique. Des choix di
 
 **La Terre** a ses vrais continents, avec des océans bleus plus clairs près des côtes, des déserts ocre, des savanes, des prairies, des forêts, des jungles, une toundra, des glaces et des montagnes en relief. Des nuages passent au-dessus. La face opposée au soleil montre les lumières des villes.
 
-**Le labo** ressemble à une paillasse claire. Ta souche pousse dans une boîte de Petri rouge, et les colonies blanches se multiplient au fil des mois. Les molécules sont des modèles 3D faits dans Blender. Tu peux tourner l’ensemble à la souris. Chaque mutation laisse une marque sur le microbe. Les objets des cartes restent de face et font un tour complet au survol.
+**Le labo** ressemble à une paillasse claire. Ta souche pousse dans une boîte de Petri rouge, et les colonies blanches se multiplient au fil des mois. Les molécules et les six microbes sont des modèles 3D faits dans Blender. On voit l’intérieur du bacille, du rétrovirus, de la spore et du bactériophage. Tu peux tourner l’ensemble à la souris. Chaque mutation laisse une marque sur le microbe. Les objets des cartes restent de face et font un tour complet au survol.
 
 **L’espace** entoure les planètes. La caméra tourne lentement autour du globe, devant la Voie lactée et des milliers d’étoiles. Autour de la Terre, on aperçoit la Lune, Mercure, Vénus, Mars, Jupiter, Saturne, Uranus et Neptune. Leurs tailles et leurs distances sont modifiées pour qu’on les voie. Passe la souris dessus pour lire leur nom. Les autres mondes ont leurs propres voisines.
 
 **L’interface** alterne deux ambiances : le labo clair pour préparer ta souche, l’espace sombre pour le menu et l’infection. Le nom de ton virus est écrit au feutre sur un ruban adhésif, et chaque mutation y ajoute ses lettres. Le rouge désigne ce qui est à toi : les infectés et le bouton principal. Le jaune est réservé aux gains. Chaque famille a sa couleur et son pictogramme.
+
+**Sur téléphone**, le jeu se tient droit ou couché. Droit, tout passe sur une colonne : l’objectif en haut, le microbe ou la planète au milieu, les cartes et les boutons sous le pouce. Les textes disent « touche » au lieu de « clique », et les moments forts font vibrer les téléphones Android. Avec « Ajouter à l’écran d’accueil », le jeu s’ouvre en plein écran.
 
 **Le menu** s’ouvre sur la planète en train d’être contaminée. On y trouve Reprendre, Nouvelle partie, Partie du jour, Collection, Jouer une seed, Comment jouer et Réglages. Il se parcourt à la souris ou avec les flèches du clavier.
 
@@ -560,23 +562,20 @@ Le menu permet de réduire les secousses, les flashs et les mouvements. Le jeu s
 
 ## 16. Difficulté mesurée
 
-Des joueurs automatiques ont testé l’équilibrage avec le jeu en direct, sur 40 parties par ligne (`guide.js 40 2000`). Les mêmes seeds redonnent les mêmes résultats.
+Des joueurs automatiques ont testé l’équilibrage avec le jeu en direct, sur 40 parties par ligne (`guide.js 40 30000`). Les mêmes seeds redonnent les mêmes résultats.
 
 | Époque | Bon joueur : Terre finie | Débutant : Terre finie |
 | --- | --- | --- |
 | 1900 à 1929 | 100 % | 90 % |
-| 1960 à 1989 | 96 % | 38 % |
-| 1990 à 2019 | 93 % | 18 % |
-| 2020 à 2029 | 73 % | 10 % |
+| 1930 à 1959 | 100 % | 83 % |
+| 1960 à 1989 | 100 % | 55 % |
+| 1990 à 2019 | 100 % | 20 % |
+| 2020 à 2029 | 90 % | 5 % |
 
 - **Bon joueur :** il suit la prévision, joue ses 2 actions, réussit trois cibles sur quatre et arrête trois convois sur quatre.
 - **Débutant :** il part au hasard, joue une action par mois, rate une cible et un convoi sur deux, et choisit souvent ses cartes au hasard.
 
-Les cases du bon joueur en 1900 et 1960 portent sur 24 parties.
-
-Le début est facile et la fin se resserre : en 2020, le bon joueur fait environ 10 fois l’objectif en février, 3 fois en mai et moins de 2 fois en décembre.
-
-En 2020, le bon joueur ne perd qu’à cause du remède. Le débutant perd surtout en ratant l’objectif.
+Le début est facile et la fin se resserre.
 
 Ces chiffres ne remplacent pas l’avis de vrais joueurs, surtout sur le rythme et le plaisir.
 

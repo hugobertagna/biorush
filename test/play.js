@@ -1,7 +1,7 @@
 // Joue au jeu dans un vrai Chrome sans fenêtre. Usage : node test/play.js scenario.js
 // scenario.js : module.exports = async g => { await g.open({w:1440,h:810}); await g.eval('…'); await g.wait(1000); await g.shot('x.png') }
 const {spawn}=require('child_process'),fs=require('fs'),path=require('path'),os=require('os'),http=require('http');
-const ROOT=path.resolve(__dirname,'..'),T={'.html':'text/html; charset=utf-8','.mp3':'audio/mpeg','.js':'text/javascript','.png':'image/png'};
+const ROOT=path.resolve(__dirname,'..'),T={'.html':'text/html; charset=utf-8','.mp3':'audio/mpeg','.js':'text/javascript','.png':'image/png','.webmanifest':'application/manifest+json'};
 const BIN=[process.env.CHROME,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','/usr/bin/google-chrome','/usr/bin/chromium'].find(p=>p&&fs.existsSync(p));
 const sleep=t=>new Promise(r=>setTimeout(r,t));
 async function run(fn){
@@ -18,9 +18,11 @@ async function run(fn){
   await send('Runtime.enable');await send('Page.enable');
   const g={errors,wait:sleep,
    size:(w,h,mobile=false)=>send('Emulation.setDeviceMetricsOverride',{width:w,height:h,screenWidth:w,screenHeight:h,deviceScaleFactor:mobile?2:1,mobile,screenOrientation:w>h?{type:'landscapePrimary',angle:90}:{type:'portraitPrimary',angle:0}}),
-   open:async({w=1440,h=810,page='Biorush.html',query='',mobile=false}={})=>{await g.size(w,h,mobile);await send('Page.navigate',{url:`http://127.0.0.1:${port}/${page}${query}`});for(let i=0;i<100;i++){await sleep(100);if(await g.eval('!!window.BIO&&document.readyState==="complete"').catch(()=>0))break}await g.eval('window.q=s=>document.querySelector(s);window.qa=s=>[...document.querySelectorAll(s)];1');await sleep(600)},
+   open:async({w=1440,h=810,page='Biorush.html',query='',mobile=false}={})=>{await g.size(w,h,mobile);await send('Emulation.setTouchEmulationEnabled',{enabled:mobile,maxTouchPoints:5});await send('Page.navigate',{url:`http://127.0.0.1:${port}/${page}${query}`});for(let i=0;i<100;i++){await sleep(100);if(await g.eval('!!window.BIO&&document.readyState==="complete"').catch(()=>0))break}await g.eval('window.q=s=>document.querySelector(s);window.qa=s=>[...document.querySelectorAll(s)];1');await sleep(600)},
    eval:async x=>{const r=await send('Runtime.evaluate',{expression:x,awaitPromise:true,returnByValue:true,userGesture:true,replMode:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value},
    click:async s=>{const b=await g.eval(`(()=>{const e=document.querySelector(${JSON.stringify(s)});if(!e)return null;const r=e.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2]})()`);if(!b)throw Error('introuvable : '+s);await g.mouse('mouseMoved',...b);await g.mouse('mousePressed',...b);await g.mouse('mouseReleased',...b)},
+   // appui du doigt : sur un élément, ou à un point de la page
+   tap:async(s,y)=>{let b=[s,y];if(typeof s==='string'){b=await g.eval(`(()=>{const e=document.querySelector(${JSON.stringify(s)});if(!e)return null;e.scrollIntoView({block:'nearest',inline:'nearest'});const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,t=document.elementFromPoint(x,y);return[x,y,e===t||e.contains(t)]})()`);if(!b)throw Error('introuvable : '+s);if(!b[2])throw Error('recouvert : '+s)}await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b[0],y:b[1]}]});await sleep(40);await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})},
    mouse:(type,x,y)=>send('Input.dispatchMouseEvent',{type,x,y,button:type==='mouseMoved'?'none':'left',clickCount:1}),
    key:async k=>{await send('Input.dispatchKeyEvent',{type:'keyDown',key:k,code:k});await send('Input.dispatchKeyEvent',{type:'keyUp',key:k,code:k})},
    until:async(x,ms=30000)=>{const t=Date.now();while(Date.now()-t<ms){if(await g.eval(x).catch(()=>0))return true;await sleep(150)}throw Error('jamais vrai : '+x)},

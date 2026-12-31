@@ -24,7 +24,9 @@ Biorush mélange un jeu de cartes à combos et une carte du monde qui s’infect
 | --- | --- | --- |
 | ![Choix du microbe](docs/microbes.jpg) | ![Le labo et ses cartes](docs/labo.jpg) | ![La propagation](docs/monde.jpg) |
 
-Sur téléphone, joue en mode paysage. Les secousses et les flashs se coupent dans les réglages.
+Sur téléphone, le jeu se tient droit ou couché, et tout se joue au doigt. Avec « Ajouter à l’écran d’accueil », il s’ouvre en plein écran. Les secousses et les flashs se coupent dans les réglages.
+
+![Quatre écrans du jeu sur téléphone](docs/telephone.jpg)
 
 ## Jouer hors ligne
 
